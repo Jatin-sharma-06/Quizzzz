@@ -21,7 +21,7 @@ Later option for ~1,000 players: self-host Node + Redis + Postgres on one AWS EC
 | 4 Quiz builder | Done, verified by user (created + published a quiz) |
 | 5 Sessions, join codes, lobby | Done, verified by user (live player list works) |
 | 6 Live quiz engine | Done, verified by user: start, answers, timed reveal, leaderboard, auto-advance, final results. Pause/resume and "close now" were only partly exercised. |
-| 7 Results, export, session list | Code done, NOT yet tested in a browser: CSV/Excel export, `/sessions` list, per-question stats |
+| 7 Results, export, session list | CSV/Excel export verified by user. `/sessions` list and per-question stats not yet confirmed |
 | 8 Super Admin | Code done, NOT yet tested in a browser. Needs the admin SQL below |
 | 9 Tests | 15 unit tests pass. Load-test script written but never run. Integration + e2e tests not written |
 | 10 Deployment guide | `DEPLOYMENT.md` written. Not yet followed end to end. Nothing deployed |
@@ -79,7 +79,7 @@ Later option for ~1,000 players: self-host Node + Redis + Postgres on one AWS EC
 - Super Admin promotion (not confirmed done): `update public.profiles set role = 'admin' where email = 'YOUR_EMAIL';`
 
 ## Next steps
-1. User tests: CSV/Excel download, `/sessions` list, per-question stats, `/admin` (see README test checklist).
+1. User tests still open: `/sessions` list, per-question stats, `/admin`. (CSV/Excel export confirmed working.)
 2. Run `npm run loadtest -- --code XXXXXX --players 20`, then 100; review the table. Check Upstash/Ably usage afterwards.
 3. Write integration tests (engine + answer flow against a test database) and one e2e test (Playwright).
 4. Follow `DEPLOYMENT.md`; verify QStash closes questions with the host tab closed; load test the deployed URL.
