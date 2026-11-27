@@ -10,3 +10,7 @@ public/vendor
 
 # Salesforce CLI cache (unrelated)
 .sf
+
+# Playwright
+test-results
+playwright-report

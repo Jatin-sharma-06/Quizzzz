@@ -23,7 +23,7 @@ Later option for ~1,000 players: self-host Node + Redis + Postgres on one AWS EC
 | 6 Live quiz engine | Done, verified by user: start, answers, timed reveal, leaderboard, auto-advance, final results. Pause/resume and "close now" were only partly exercised. |
 | 7 Results, export, session list | CSV/Excel export verified by user. `/sessions` list and per-question stats not yet confirmed |
 | 8 Super Admin | Code done, NOT yet tested in a browser. Needs the admin SQL below |
-| 9 Tests | 15 unit tests pass. Load-test script written but never run. Integration + e2e tests not written |
+| 9 Tests | 15 unit + 9 integration (real DB) + 3 e2e (Playwright, real browsers + real services) all pass. Load-test script written, never run. |
 | 10 Deployment guide | `DEPLOYMENT.md` written. Not yet followed end to end. Nothing deployed |
 
 ## How the live quiz works (design)
@@ -81,7 +81,7 @@ Later option for ~1,000 players: self-host Node + Redis + Postgres on one AWS EC
 ## Next steps
 1. User tests still open: `/sessions` list, per-question stats, `/admin`. (CSV/Excel export confirmed working.)
 2. Run `npm run loadtest -- --code XXXXXX --players 20`, then 100; review the table. Check Upstash/Ably usage afterwards.
-3. Write integration tests (engine + answer flow against a test database) and one e2e test (Playwright).
+3. (Done) integration + e2e tests. Possible additions: e2e for pause/resume, close-now, remove player, admin suspend flow.
 4. Follow `DEPLOYMENT.md`; verify QStash closes questions with the host tab closed; load test the deployed URL.
 
 ## Known gaps
@@ -93,7 +93,7 @@ Later option for ~1,000 players: self-host Node + Redis + Postgres on one AWS EC
 - `next lint` is deprecated in Next 16; fine on 15.
 
 ## Commands
-`npm run dev` | `npm run build` | `npm run typecheck` | `npm test` | `npx next lint` | `npm run loadtest -- --code XXXXXX --players N`
+`npm run dev` | `npm run build` | `npm run typecheck` | `npm test` (unit) | `npm run test:integration` | `npm run test:e2e` | `npx next lint` | `npm run loadtest -- --code XXXXXX --players N`
 
 ## History of notable problems (so they are not repeated)
 - Webpack build fails on Ably (`'super' keyword`) -> use Turbopack build and the static Ably bundle.

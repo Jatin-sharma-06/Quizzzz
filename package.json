@@ -12,7 +12,9 @@
     "postinstall": "node scripts/copy-ably.mjs",
     "predev": "node scripts/copy-ably.mjs",
     "prebuild": "node scripts/copy-ably.mjs",
-    "loadtest": "node scripts/loadtest.mjs"
+    "loadtest": "node scripts/loadtest.mjs",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@ably/pubsub-device": "^3.2.0",
@@ -39,6 +41,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",

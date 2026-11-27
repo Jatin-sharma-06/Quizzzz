@@ -68,7 +68,9 @@ Note: automatic advancing is driven by the host's browser tab, so keep it open d
 | `npm run build` / `npm start` | Production build (Turbopack) / run it |
 | `npm run typecheck` | TypeScript check |
 | `npm run lint` | ESLint |
-| `npm test` | Unit tests (Vitest) |
+| `npm test` | Unit tests (Vitest, no network) |
+| `npm run test:integration` | Database tests against the Supabase project in `.env.local` (creates and deletes its own test user) |
+| `npm run test:e2e` | Playwright browser test: host + 2 players, full quiz, export, access control (needs `npx playwright install chromium` once) |
 | `npm run loadtest -- --code ABC234 --players 100` | Simulates players against a running server and prints latency and error stats |
 
 ## Load testing
@@ -106,4 +108,4 @@ tests/unit/              unit tests
 
 ## Status
 Core quiz flow works end to end locally. Exports, the sessions list, the admin area and the load-test script are written but not
-yet tested in a browser. Integration and end-to-end tests are not written. Nothing has been deployed yet. See `PROGRESS.md`.
+yet tested in a browser. Unit, integration and end-to-end tests pass. Nothing has been deployed yet. See `PROGRESS.md`.
