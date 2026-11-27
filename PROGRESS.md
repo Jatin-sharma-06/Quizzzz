@@ -23,7 +23,7 @@ Later option for ~1,000 players: self-host Node + Redis + Postgres on one AWS EC
 | 6 Live quiz engine | Done, verified by user: start, answers, timed reveal, leaderboard, auto-advance, final results. Pause/resume and "close now" were only partly exercised. |
 | 7 Results, export, session list | CSV/Excel export verified by user. `/sessions` list and per-question stats not yet confirmed |
 | 8 Super Admin | Code done, NOT yet tested in a browser. Needs the admin SQL below |
-| 9 Tests | 15 unit + 9 integration (real DB) + 3 e2e (Playwright, real browsers + real services) all pass. Load-test script written, never run. |
+| 9 Tests | 15 unit + 9 integration (real DB) + 3 e2e (Playwright, real browsers + real services) all pass. Load test PASSED locally with 100 bots (production build, localhost): 0 failures; answer p50 221ms / p95 292ms; join p95 523ms. |
 | 10 Deployment guide | `DEPLOYMENT.md` written. Not yet followed end to end. Nothing deployed |
 
 ## How the live quiz works (design)
@@ -100,3 +100,9 @@ Later option for ~1,000 players: self-host Node + Redis + Postgres on one AWS EC
 - A `.next` folder shared by a running dev server and a build breaks both -> `NEXT_DIST_DIR=.next-verify npm run build`.
 - QStash 401 came from a placeholder signing key left in `.env.local`.
 - "Failed to compute standings" = migration 6 not applied (then `notify pgrst, 'reload schema';`).
+
+## Load test result (2026-11-27)
+- 100 bots, 3 questions, local production build (`next start`), real Supabase/Redis/Ably accounts: join 100/100, answers 300/300 ok, 0 failed. answer p95 292ms, sync p95 542ms, standing p95 628ms.
+- Caveats: bots do not open Ably connections (realtime fan-out to 100 browsers untested); localhost has no internet latency to the app; dev mode is far slower (~300ms per request overhead), so always load test a production build. Still to do: run against the deployed URL.
+- Bug found by the load test and fixed: host lobby missed players who joined before its realtime connection was ready (97/100 shown). Lobby now resyncs from the DB on connect and every 8s.
+- Added: Redis identity cache for participants (120s, cleared on removal).

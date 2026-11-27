@@ -49,6 +49,15 @@ export async function startSessionAction(sessionId: unknown): Promise<Res<Questi
   return engine.startSession(id.data);
 }
 
+export async function listParticipantsAction(sessionId: unknown): Promise<Res<{ id: string; displayName: string; joinedAt: string }[]>> {
+  const user = await getCurrentUser();
+  if (!user) return bad("Please sign in.");
+  const id = uuidSchema.safeParse(sessionId);
+  if (!id.success) return bad("Invalid session.");
+  const list = await sessions.listParticipants(id.data);
+  return list ? { ok: true, data: list } : bad("Session not found.");
+}
+
 export async function getAnswerCountAction(sessionId: unknown, questionId: unknown): Promise<Res<number>> {
   const user = await getCurrentUser();
   if (!user) return bad("Please sign in.");

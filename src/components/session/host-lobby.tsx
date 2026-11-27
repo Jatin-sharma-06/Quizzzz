@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Copy, UserMinus, Users, Wifi, WifiOff } from "lucide-react";
@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { ConfirmButton } from "@/components/ui/confirm-button";
 import { useSessionChannel } from "@/lib/realtime/use-session-channel";
-import { cancelSessionAction, removeParticipantAction, startSessionAction } from "@/app/sessions/actions";
+import { cancelSessionAction, listParticipantsAction, removeParticipantAction, startSessionAction } from "@/app/sessions/actions";
 import { HostLive } from "./host-live";
 import { HostResults } from "./host-results";
 import type { QuestionPhase, Reveal } from "@/lib/types/live";
@@ -45,6 +45,23 @@ export function HostLobby({ session, joinUrl, initialPhase }: { session: HostSes
       setPeople((list) => (list.some((p) => p.id === d.id) ? list : [...list, { id: d.id, displayName: d.displayName, joinedAt: new Date().toISOString() }])),
     participant_removed: (d: { participantId: string }) => setPeople((list) => list.filter((p) => p.id !== d.participantId)),
   });
+
+  // Realtime events can be missed (page loaded before the connection was ready, brief disconnects), so the database list
+  // is pulled once the connection is up and then every 8s while the lobby is open. Realtime stays the fast path.
+  useEffect(() => {
+    if (status !== "WAITING") return;
+    let alive = true;
+    const pull = async () => {
+      const res = await listParticipantsAction(session.id);
+      if (alive && res.ok) setPeople(res.data);
+    };
+    if (connected) pull();
+    const t = setInterval(pull, 8000);
+    return () => {
+      alive = false;
+      clearInterval(t);
+    };
+  }, [status, connected, session.id]);
 
   const copy = async (text: string, what: string) => {
     try {

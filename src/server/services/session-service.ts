@@ -2,6 +2,8 @@ import "server-only";
 import { randomInt } from "node:crypto";
 import { createSupabaseAdminClient, createSupabaseServerClient } from "@/server/db/supabase-server";
 import { publicChannel, publish } from "@/server/realtime/ably";
+import { redis } from "@/server/redis/client";
+import { identityKey } from "@/server/auth/participant";
 import { JOIN_CODE_ALPHABET, JOIN_CODE_LENGTH } from "@/lib/validation/session";
 import { parseSettings } from "@/lib/validation/quiz";
 
@@ -88,6 +90,19 @@ export async function getHostSession(sessionId: string): Promise<HostSessionView
   };
 }
 
+/** Current active players (RLS: host only). Used to resync the host lobby, since realtime events can be missed. */
+export async function listParticipants(sessionId: string): Promise<{ id: string; displayName: string; joinedAt: string }[] | null> {
+  if (!(await assertHost(sessionId))) return null;
+  const { data } = await createSupabaseAdminClient()
+    .from("participants")
+    .select("id,display_name,joined_at")
+    .eq("session_id", sessionId)
+    .eq("status", "active")
+    .order("joined_at", { ascending: true })
+    .limit(2000);
+  return (data ?? []).map((p) => ({ id: p.id, displayName: p.display_name, joinedAt: p.joined_at }));
+}
+
 /** Confirms the caller hosts the session (RLS) before any service-role write. */
 export async function assertHost(sessionId: string): Promise<boolean> {
   const supabase = await createSupabaseServerClient();
@@ -116,6 +131,9 @@ export async function removeParticipant(sessionId: string, participantId: string
     p_participant_id: participantId,
   });
   if (error) return fail("Could not remove the participant.");
+  // Drop the cached identity so the removed player is locked out immediately, not after the cache expires.
+  const { data: p } = await createSupabaseAdminClient().from("participants").select("participant_token_hash").eq("id", participantId).maybeSingle();
+  if (p) await redis().del(identityKey(p.participant_token_hash)).catch(() => {});
   await publish(publicChannel(sessionId), "participant_removed", { participantId });
   return { ok: true, data: null };
 }
