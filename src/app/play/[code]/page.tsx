@@ -1,0 +1,46 @@
+import { redirect } from "next/navigation";
+import { SiteHeader } from "@/components/layout/site-header";
+import { ParticipantLobby } from "@/components/session/participant-lobby";
+import { getParticipant } from "@/server/auth/participant";
+import { createSupabaseAdminClient } from "@/server/db/supabase-server";
+import { getLiveState } from "@/server/services/engine-service";
+import { joinCodeSchema } from "@/lib/validation/session";
+
+export const dynamic = "force-dynamic";
+
+export default async function PlayPage({ params }: { params: Promise<{ code: string }> }) {
+  const parsed = joinCodeSchema.safeParse((await params).code);
+  if (!parsed.success) redirect("/join");
+  const me = await getParticipant();
+  if (!me) redirect(`/join?code=${parsed.data}`);
+  if (me.status === "removed") redirect("/join?removed=1");
+
+  const { data: session } = await createSupabaseAdminClient()
+    .from("quiz_sessions")
+    .select("id,join_code,status,participant_count,quizzes(title,instructions)")
+    .eq("id", me.sessionId)
+    .maybeSingle();
+  // The cookie must belong to THIS code's session.
+  if (!session || session.join_code !== parsed.data) redirect(`/join?code=${parsed.data}`);
+  const live = await getLiveState(session.id, me.id);
+  const quiz = session.quizzes as unknown as { title: string; instructions: string } | null;
+
+  return (
+    <>
+      <SiteHeader signedIn={false} />
+      <main className="mx-auto max-w-lg px-4 py-12">
+        <ParticipantLobby
+          sessionId={session.id}
+          myId={me.id}
+          myName={me.displayName}
+          quizTitle={quiz?.title ?? "Quiz"}
+          instructions={quiz?.instructions ?? ""}
+          initialStatus={session.status}
+          initialPhase={live.phase}
+          initialMyOptionId={live.myOptionId}
+          initialCount={session.participant_count}
+        />
+      </main>
+    </>
+  );
+}

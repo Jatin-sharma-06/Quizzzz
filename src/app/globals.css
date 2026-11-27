@@ -1,0 +1,15 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --background: 250 33% 98%; --foreground: 252 40% 10%; --card: 0 0% 100%;
+  --muted: 250 25% 94%; --muted-foreground: 250 10% 40%; --border: 250 20% 88%;
+  --primary: 252 83% 58%; --primary-foreground: 0 0% 100%; --accent: 330 85% 60%; --destructive: 0 72% 48%;
+}
+.dark {
+  --background: 252 40% 6%; --foreground: 250 30% 96%; --card: 252 30% 10%;
+  --muted: 252 25% 15%; --muted-foreground: 250 15% 70%; --border: 252 20% 20%;
+  --primary: 252 90% 68%; --primary-foreground: 252 40% 8%; --accent: 330 85% 65%; --destructive: 0 75% 60%;
+}
+body { @apply bg-background text-foreground antialiased; }

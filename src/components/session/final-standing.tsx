@@ -1,0 +1,68 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { PartyPopper } from "lucide-react";
+import { Card } from "@/components/ui/card";
+import { Leaderboard } from "./leaderboard";
+import type { FinalResults } from "@/lib/types/live";
+
+/** Player's end screen: own result + top 10. Retries a few times because final ranks are computed just after the quiz ends. */
+export function FinalStanding({ myName }: { myName: string }) {
+  const [data, setData] = useState<FinalResults | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      for (let i = 0; i < 5 && alive; i++) {
+        try {
+          const res = await fetch("/api/standing", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+          if (res.ok) {
+            const body = (await res.json()) as { final?: FinalResults };
+            if (body.final && (body.final.players > 0 || i === 4)) return alive && setData(body.final);
+          }
+        } catch {
+          /* retry */
+        }
+        await new Promise((r) => setTimeout(r, 1500 + Math.random() * 1500));
+      }
+      if (alive) setFailed(true);
+    })();
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const me = data?.me;
+  const inTop = !!me && !!data?.rows.some((r) => r.rank === me.rank && r.name === me.name);
+
+  return (
+    <Card className="space-y-5 p-6 text-center sm:p-8">
+      <PartyPopper className="mx-auto size-10 text-primary" />
+      <h1 className="text-2xl font-bold">That&apos;s the end of the quiz!</h1>
+      {me ? (
+        <div className="rounded-xl bg-primary/10 p-4">
+          <p className="text-sm text-muted-foreground">Your result, {myName}</p>
+          <p className="text-4xl font-bold">
+            #{me.rank} <span className="text-base font-medium text-muted-foreground">of {data?.players}</span>
+          </p>
+          <p className="mt-1 text-sm">
+            {me.score} points · {me.correct} correct · {me.incorrect} wrong · {me.unanswered} skipped
+          </p>
+        </div>
+      ) : failed ? (
+        <p className="text-sm text-muted-foreground">Thanks for playing, {myName}. Your results could not be loaded; ask the host for the final standings.</p>
+      ) : !data ? (
+        <p className="text-sm text-muted-foreground">Calculating final results…</p>
+      ) : (
+        <p className="text-sm text-muted-foreground">Thanks for playing, {myName}.</p>
+      )}
+      {data && (
+        <div className="space-y-2 text-left">
+          <h2 className="text-sm font-semibold">Top 10</h2>
+          <Leaderboard rows={data.rows} highlightName={inTop ? myName : undefined} />
+        </div>
+      )}
+    </Card>
+  );
+}
