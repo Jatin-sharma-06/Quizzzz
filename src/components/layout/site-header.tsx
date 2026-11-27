@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { Zap } from "lucide-react";
+import { LogOut, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { signOut } from "@/app/auth/actions";
 import { ThemeToggle } from "./theme-toggle";
 
 export function SiteHeader({ signedIn }: { signedIn: boolean }) {
@@ -19,9 +20,17 @@ export function SiteHeader({ signedIn }: { signedIn: boolean }) {
             <Link href="/join">Join quiz</Link>
           </Button>
           {signedIn ? (
-            <Button asChild size="sm">
-              <Link href="/dashboard">Dashboard</Link>
-            </Button>
+            <>
+              <Button asChild size="sm">
+                <Link href="/dashboard">Dashboard</Link>
+              </Button>
+              <form action={signOut}>
+                <Button type="submit" variant="ghost" size="sm">
+                  <LogOut className="size-4" />
+                  Sign out
+                </Button>
+              </form>
+            </>
           ) : (
             <Button asChild size="sm">
               <Link href="/login">Host login</Link>
