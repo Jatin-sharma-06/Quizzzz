@@ -3,6 +3,7 @@ import { Card } from "@/components/ui/card";
 import { requireAdmin } from "@/server/auth/session";
 import { platformStats } from "@/server/services/admin-service";
 
+export const metadata = { title: "Admin - Quizzzz" };
 export const dynamic = "force-dynamic";
 
 export default async function AdminPage() {

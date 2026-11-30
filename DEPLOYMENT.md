@@ -111,7 +111,7 @@ Open `https://<your-app>.vercel.app` and go through this list:
 - [ ] On a phone (mobile data, not your Wi-Fi), open `/join`, enter the code and a name. The host screen shows the player instantly.
 - [ ] Start the quiz. Question appears, answer, reveal, leaderboard, automatic next question, final results.
 - [ ] Download CSV and Excel from the final results.
-- [ ] `/admin` opens for you; a non-admin account gets redirected.
+- [ ] `/mymamji` opens for you; a non-admin account gets redirected.
 
 **QStash check (important, it only works on a public URL):** during a question, leave the host tab **closed or in the background** after pressing start and watch a player phone. The reveal should still appear a moment after the timer ends. That is the QStash job closing the question. If it does not, see Troubleshooting.
 

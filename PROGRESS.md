@@ -53,7 +53,7 @@ Later option for ~1,000 players: self-host Node + Redis + Postgres on one AWS EC
 
 ## Key files
 - Pages: `/` landing, auth pages, `/dashboard`, `/quizzes*` (list, new, editor, preview), `/sessions` (list), `/sessions/[id]`
-  (lobby, live host controls, final results), `/join`, `/play/[code]`, `/admin`, `/admin/{users,quizzes,audit}`.
+  (lobby, live host controls, final results), `/join`, `/play/[code]`, `/mymamji`, `/mymamji/{users,quizzes,audit}`.
 - API routes: `ably-token`, `join` (JSON join for load tests), `answer`, `sync`, `standing`, `sessions/[id]/export`,
   `internal/close-question` (QStash-signed).
 - Services (`src/server/services/`): quiz, session, participant, engine (live state machine), answer, standings, export, admin.
@@ -79,7 +79,7 @@ Later option for ~1,000 players: self-host Node + Redis + Postgres on one AWS EC
 - Super Admin promotion (not confirmed done): `update public.profiles set role = 'admin' where email = 'YOUR_EMAIL';`
 
 ## Next steps
-1. User tests still open: `/sessions` list, per-question stats, `/admin`. (CSV/Excel export confirmed working.)
+1. User tests still open: `/sessions` list, per-question stats, `/mymamji`. (CSV/Excel export confirmed working.)
 2. Run `npm run loadtest -- --code XXXXXX --players 20`, then 100; review the table. Check Upstash/Ably usage afterwards.
 3. (Done) integration + e2e tests. Possible additions: e2e for pause/resume, close-now, remove player, admin suspend flow.
 4. Follow `DEPLOYMENT.md`; verify QStash closes questions with the host tab closed; load test the deployed URL.

@@ -12,7 +12,7 @@ export async function setUserStatusAction(userId: unknown, status: unknown): Pro
   const s = z.enum(["active", "suspended"]).safeParse(status);
   if (!u.success || !s.success) return { ok: false, error: "Invalid request." };
   const res = await admin.setUserStatus(u.data, s.data);
-  if (res.ok) revalidatePath("/admin/users");
+  if (res.ok) revalidatePath("/mymamji/users");
   return res;
 }
 
@@ -21,7 +21,7 @@ export async function setUserRoleAction(userId: unknown, role: unknown): Promise
   const r = z.enum(["user", "admin"]).safeParse(role);
   if (!u.success || !r.success) return { ok: false, error: "Invalid request." };
   const res = await admin.setUserRole(u.data, r.data);
-  if (res.ok) revalidatePath("/admin/users");
+  if (res.ok) revalidatePath("/mymamji/users");
   return res;
 }
 
@@ -30,6 +30,6 @@ export async function setQuizStatusAction(quizId: unknown, status: unknown): Pro
   const s = z.enum(["archived", "draft"]).safeParse(status);
   if (!q.success || !s.success) return { ok: false, error: "Invalid request." };
   const res = await admin.setQuizStatus(q.data, s.data);
-  if (res.ok) revalidatePath("/admin/quizzes");
+  if (res.ok) revalidatePath("/mymamji/quizzes");
   return res;
 }

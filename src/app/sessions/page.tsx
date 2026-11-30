@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { SiteHeader } from "@/components/layout/site-header";
+import { BackLink } from "@/components/layout/back-link";
 import { Card } from "@/components/ui/card";
 import { requireUser } from "@/server/auth/session";
 import { createSupabaseServerClient } from "@/server/db/supabase-server";
 
+export const metadata = { title: "Your sessions - Quizzzz" };
 export const dynamic = "force-dynamic";
 
 const LABEL: Record<string, string> = { WAITING: "Lobby open", CREATED: "Created", LIVE: "Live", PAUSED: "Paused", COMPLETED: "Finished", CANCELLED: "Cancelled" };
@@ -22,6 +24,7 @@ export default async function SessionsPage() {
     <>
       <SiteHeader signedIn />
       <main className="mx-auto max-w-3xl space-y-6 px-4 py-10">
+        <BackLink href="/dashboard">Dashboard</BackLink>
         <h1 className="text-3xl font-bold tracking-tight">Your sessions</h1>
         {!data?.length ? (
           <Card className="p-8 text-center text-sm text-muted-foreground">No sessions yet. Open a published quiz and press &ldquo;Host live&rdquo;.</Card>

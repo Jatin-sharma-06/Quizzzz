@@ -6,6 +6,7 @@ import { createSupabaseAdminClient } from "@/server/db/supabase-server";
 import { getLiveState } from "@/server/services/engine-service";
 import { joinCodeSchema } from "@/lib/validation/session";
 
+export const metadata = { title: "Playing - Quizzzz" };
 export const dynamic = "force-dynamic";
 
 export default async function PlayPage({ params }: { params: Promise<{ code: string }> }) {
@@ -27,7 +28,7 @@ export default async function PlayPage({ params }: { params: Promise<{ code: str
 
   return (
     <>
-      <SiteHeader signedIn={false} />
+      <SiteHeader signedIn={false} variant="player" />
       <main className="mx-auto max-w-lg px-4 py-12">
         <ParticipantLobby
           sessionId={session.id}

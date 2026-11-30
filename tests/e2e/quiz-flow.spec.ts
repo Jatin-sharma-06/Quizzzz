@@ -113,7 +113,7 @@ test("host runs a quiz with two players end to end", async ({ browser, page: hos
 });
 
 test("protected pages and endpoints reject strangers", async ({ page, request }) => {
-  await page.goto("/admin");
+  await page.goto("/mymamji");
   await expect(page).toHaveURL(/login/);
   await page.goto("/sessions");
   await expect(page).toHaveURL(/login/);
@@ -129,6 +129,6 @@ test("a normal (non-admin) host cannot open the admin area", async ({ page }) =>
   await page.getByLabel("Password").fill(host.password);
   await page.getByRole("button", { name: /sign in|log in/i }).click();
   await expect(page).toHaveURL(/dashboard/);
-  await page.goto("/admin");
+  await page.goto("/mymamji");
   await expect(page).toHaveURL(/dashboard/);
 });
