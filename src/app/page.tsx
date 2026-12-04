@@ -19,11 +19,11 @@ export default async function Home() {
       <SiteHeader signedIn={!!user} />
       <main>
         <section className="relative overflow-hidden">
-          <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_50%_at_50%_0%,hsl(var(--primary)/0.22),transparent)]" />
+          <div className="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(60%_50%_at_50%_0%,hsl(var(--primary)/0.10),transparent)]" />
           <div className="mx-auto max-w-4xl px-4 py-20 text-center sm:py-28">
             <h1 className="animate-fade-up text-4xl font-extrabold tracking-tight sm:text-6xl">
               Run live quizzes that feel{" "}
-              <span className="bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">instant</span>
+              <span className="text-primary">instant</span>
             </h1>
             <p className="mx-auto mt-5 max-w-2xl text-lg text-muted-foreground">
               Create a quiz, share a code, and crown a winner with fair server-side scoring.

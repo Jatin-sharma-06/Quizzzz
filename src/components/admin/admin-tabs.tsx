@@ -23,8 +23,8 @@ export function AdminTabs() {
             href={t.href}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "rounded-full border px-3 py-1 transition",
-              active ? "border-primary bg-primary font-semibold text-primary-foreground" : "border-border hover:border-primary",
+              "rounded-full px-4 py-1.5 font-medium transition",
+              active ? "bg-ink text-ink-foreground shadow-md" : "text-muted-foreground hover:bg-card hover:text-foreground",
             )}
           >
             {t.label}

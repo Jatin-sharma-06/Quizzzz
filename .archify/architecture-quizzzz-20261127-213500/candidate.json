@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Quizzzz Architecture",
+    "output": ".archify/architecture-quizzzz-20261127-213500/quizzzz-architecture.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/Jatin-sharma-06/Quizzzz.git",
+      "provider": "github",
+      "revision": "b377a8be2dd643a021cc1fb4aa49d1153522e2b4"
+    }
+  },
+  "components": [
+    { "id": "host", "type": "external", "label": "Host / Creator", "sublabel": "Supabase-auth user", "pos": [40, 200], "size": [140, 60] },
+    { "id": "players", "type": "external", "label": "Participants", "sublabel": "anonymous, qz_p cookie", "pos": [280, 360], "size": [140, 60], "sources": [{ "path": "src/server/auth/participant.ts", "line": 1, "end_line": 53 }] },
+    { "id": "web", "type": "frontend", "label": "Next.js Pages", "sublabel": "App Router, React 19", "pos": [280, 200], "size": [140, 60], "sources": [{ "path": "src/middleware.ts", "line": 1, "end_line": 39 }] },
+    { "id": "api", "type": "backend", "label": "API Routes", "sublabel": "+ Server Actions", "pos": [520, 200], "size": [140, 60], "sources": [{ "path": "src/app/api/answer/route.ts", "line": 1, "end_line": 21 }, { "path": "src/app/api/sync/route.ts", "line": 1, "end_line": 16 }] },
+    { "id": "engine", "type": "backend", "label": "Service Layer", "sublabel": "engine, answer, standings", "pos": [760, 200], "size": [140, 60], "sources": [{ "path": "src/server/services/engine-service.ts", "line": 1, "end_line": 378 }] },
+    { "id": "pg", "type": "database", "label": "Supabase Postgres", "sublabel": "RLS + RPCs", "pos": [1000, 200], "size": [150, 60], "sources": [{ "path": "supabase/migrations/20260101000006_standings_fn.sql", "line": 1 }] },
+    { "id": "auth", "type": "security", "label": "Supabase Auth", "sublabel": "host sessions", "pos": [520, 40], "size": [140, 60], "sources": [{ "path": "src/server/db/supabase-server.ts", "line": 1, "end_line": 30 }] },
+    { "id": "redis", "type": "database", "label": "Upstash Redis", "sublabel": "live state, rate limits", "pos": [760, 40], "size": [140, 60], "sources": [{ "path": "src/server/redis/client.ts", "line": 1, "end_line": 14 }, { "path": "src/server/redis/rate-limit.ts", "line": 1, "end_line": 32 }] },
+    { "id": "qstash", "type": "messagebus", "label": "Upstash QStash", "sublabel": "delayed close jobs", "pos": [520, 360], "size": [140, 60], "sources": [{ "path": "src/server/jobs/qstash.ts", "line": 1, "end_line": 36 }] },
+    { "id": "ably", "type": "cloud", "label": "Ably", "sublabel": "realtime channels", "pos": [760, 360], "size": [140, 60], "sources": [{ "path": "src/server/realtime/ably.ts", "line": 1, "end_line": 37 }] }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "Vercel: Next.js 15 app", "wraps": ["web", "api", "engine"], "pad": 20 }
+  ],
+  "connections": [
+    { "id": "host-web", "from": "host", "to": "web", "label": "HTTPS", "variant": "emphasis" },
+    { "id": "players-web", "from": "players", "to": "web", "label": "HTTPS", "variant": "emphasis" },
+    { "id": "web-api", "from": "web", "to": "api", "label": "fetch", "variant": "emphasis" },
+    { "id": "api-engine", "from": "api", "to": "engine", "label": "calls" },
+    { "id": "engine-pg", "from": "engine", "to": "pg", "label": "SQL / RPC" },
+    { "id": "api-auth", "from": "api", "to": "auth", "label": "session", "variant": "security" },
+    { "id": "engine-redis", "from": "engine", "to": "redis", "label": "state" },
+    { "id": "engine-ably", "from": "engine", "to": "ably", "label": "publish", "variant": "emphasis" },
+    { "id": "engine-qstash", "from": "engine", "to": "qstash", "label": "schedule", "variant": "dashed", "fromSide": "bottom", "toSide": "right" },
+    { "id": "qstash-api", "from": "qstash", "to": "api", "label": "signed close", "variant": "dashed" },
+    { "id": "players-ably", "from": "players", "to": "ably", "label": "subscribe", "variant": "emphasis", "fromSide": "bottom", "toSide": "bottom", "via": [[350, 460], [830, 460]] }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "Live quiz", "items": ["Question open until deadline, +500 ms grace", "Reveal fires once via Redis SET NX", "Host tab auto-advances after 8 s"] },
+    { "dot": "rose", "title": "Trust", "items": ["Answer key only in Redis until close", "Players never touch tables; service-role only", "Ably tokens: participants subscribe-only"] },
+    { "dot": "emerald", "title": "Scale", "items": ["Target 100 players on free tiers", "Load test passed locally with 100 bots"] }
+  ]
+}
