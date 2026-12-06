@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { PartyPopper } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Leaderboard } from "./leaderboard";
 import type { FinalResults } from "@/lib/types/live";
@@ -63,6 +65,14 @@ export function FinalStanding({ myName }: { myName: string }) {
           <Leaderboard rows={data.rows} highlightName={inTop ? myName : undefined} />
         </div>
       )}
+      <div className="flex flex-wrap justify-center gap-2 pt-2">
+        <Button asChild>
+          <Link href="/join">Join another quiz</Link>
+        </Button>
+        <Button asChild variant="outline">
+          <Link href="/">Home</Link>
+        </Button>
+      </div>
     </Card>
   );
 }

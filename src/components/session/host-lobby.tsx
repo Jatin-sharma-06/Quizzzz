@@ -44,6 +44,7 @@ export function HostLobby({ session, joinUrl, initialPhase }: { session: HostSes
     participant_joined: (d: { id: string; displayName: string }) =>
       setPeople((list) => (list.some((p) => p.id === d.id) ? list : [...list, { id: d.id, displayName: d.displayName, joinedAt: new Date().toISOString() }])),
     participant_removed: (d: { participantId: string }) => setPeople((list) => list.filter((p) => p.id !== d.participantId)),
+    participant_left: (d: { participantId: string }) => setPeople((list) => list.filter((p) => p.id !== d.participantId)),
   });
 
   // Realtime events can be missed (page loaded before the connection was ready, brief disconnects), so the database list
@@ -89,7 +90,7 @@ export function HostLobby({ session, joinUrl, initialPhase }: { session: HostSes
     }
     setStatus("CANCELLED");
     toast.success("Session cancelled");
-    router.push(`/quizzes/${session.quizId}`);
+    router.replace(`/quizzes/${session.quizId}`); // Back must not return to a cancelled session
   }
 
   async function start() {

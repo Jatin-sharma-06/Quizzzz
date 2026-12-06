@@ -1,0 +1,230 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Single Question Lifecycle",
+    "output": ".archify/lifecycle-question-quizzzz-20261204-181712/quizzzz-question-lifecycle.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/Jatin-sharma-06/Quizzzz.git",
+      "provider": "github",
+      "revision": "9cec5f19562d3d178e624cc754b78f20665ef9d7"
+    }
+  },
+  "mainPath": [
+    "open",
+    "grace",
+    "closed",
+    "revealed",
+    "intermission"
+  ],
+  "states": [
+    {
+      "id": "open",
+      "type": "active",
+      "label": "Open",
+      "sublabel": "answers accepted",
+      "tag": "until deadline",
+      "step": "01",
+      "sources": [
+        {
+          "path": "src/server/services/engine-service.ts",
+          "line": 132,
+          "end_line": 157
+        },
+        {
+          "path": "src/server/services/answer-service.ts",
+          "line": 17,
+          "end_line": 52
+        }
+      ]
+    },
+    {
+      "id": "grace",
+      "type": "waiting",
+      "label": "Grace window",
+      "sublabel": "deadline + 500 ms",
+      "tag": "late packets",
+      "step": "02",
+      "sources": [
+        {
+          "path": "src/lib/types/live.ts",
+          "line": 48,
+          "end_line": 49
+        },
+        {
+          "path": "src/server/services/answer-service.ts",
+          "line": 22
+        }
+      ]
+    },
+    {
+      "id": "closed",
+      "type": "decision",
+      "label": "Closed",
+      "sublabel": "derived from time, not stored",
+      "tag": "reveal pending",
+      "step": "03",
+      "sources": [
+        {
+          "path": "src/server/services/engine-service.ts",
+          "line": 14,
+          "end_line": 19
+        },
+        {
+          "path": "src/server/services/engine-service.ts",
+          "line": 198,
+          "end_line": 202
+        }
+      ]
+    },
+    {
+      "id": "revealed",
+      "type": "success",
+      "label": "Revealed",
+      "sublabel": "answer + top 10 broadcast",
+      "tag": "exactly once",
+      "step": "04",
+      "sources": [
+        {
+          "path": "src/server/services/engine-service.ts",
+          "line": 110,
+          "end_line": 129
+        }
+      ]
+    },
+    {
+      "id": "intermission",
+      "type": "neutral",
+      "label": "Intermission",
+      "sublabel": "reveal stays 8 s",
+      "tag": "host tab timer",
+      "step": "05",
+      "sources": [
+        {
+          "path": "src/lib/types/live.ts",
+          "line": 51,
+          "end_line": 52
+        },
+        {
+          "path": "src/components/session/host-live.tsx",
+          "line": 74,
+          "end_line": 92
+        }
+      ]
+    },
+    {
+      "id": "paused",
+      "type": "waiting",
+      "label": "Paused",
+      "sublabel": "remaining time frozen",
+      "tag": "host action",
+      "sources": [
+        {
+          "path": "src/server/services/engine-service.ts",
+          "line": 226,
+          "end_line": 279
+        }
+      ]
+    },
+    {
+      "id": "ended",
+      "type": "success",
+      "label": "Quiz ended",
+      "sublabel": "last question done",
+      "tag": "terminal",
+      "sources": [
+        {
+          "path": "src/server/services/engine-service.ts",
+          "line": 293,
+          "end_line": 328
+        }
+      ]
+    }
+  ],
+  "transitions": [
+    {
+      "id": "open-grace",
+      "from": "open",
+      "to": "grace",
+      "label": "deadline"
+    },
+    {
+      "id": "grace-closed",
+      "from": "grace",
+      "to": "closed",
+      "label": "+500 ms"
+    },
+    {
+      "id": "closed-revealed",
+      "from": "closed",
+      "to": "revealed",
+      "label": "reveal once",
+      "variant": "emphasis"
+    },
+    {
+      "id": "revealed-intermission",
+      "from": "revealed",
+      "to": "intermission",
+      "label": "board"
+    },
+    {
+      "id": "intermission-open",
+      "from": "intermission",
+      "to": "open",
+      "label": "next question",
+      "note": "Auto after 8 s or host click; stale advance rejected by index check",
+      "variant": "emphasis"
+    },
+    {
+      "id": "intermission-ended",
+      "from": "intermission",
+      "to": "ended",
+      "label": "last question",
+      "variant": "dashed"
+    },
+    {
+      "id": "open-closed",
+      "from": "open",
+      "to": "closed",
+      "label": "host closes now",
+      "note": "Deadline moved back; no grace for early close",
+      "variant": "security"
+    },
+    {
+      "id": "open-paused",
+      "from": "open",
+      "to": "paused",
+      "label": "pause",
+      "variant": "dashed"
+    },
+    {
+      "id": "paused-open",
+      "from": "paused",
+      "to": "open",
+      "label": "resume",
+      "note": "Clock resumes where it froze"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Time model",
+      "items": [
+        "Open until deadline; answers still taken until deadline + 500 ms",
+        "Closed is computed from the clock, so restarts cannot lose it",
+        "Early close moves the deadline back",
+        "Reveal: QStash job, host tab or player /api/sync may close; Redis SET NX lets only the first broadcast"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Fairness",
+      "items": [
+        "Server receive time is the only clock",
+        "Pauses never count against response time",
+        "Correctness is withheld until reveal"
+      ]
+    }
+  ]
+}

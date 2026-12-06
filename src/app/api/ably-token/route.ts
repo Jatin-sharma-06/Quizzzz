@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getParticipant } from "@/server/auth/participant";
 import { getCurrentUser } from "@/server/auth/session";
 import { createSupabaseServerClient } from "@/server/db/supabase-server";
+import { allowOpen } from "@/server/redis/rate-limit";
 import { createTokenRequest } from "@/server/realtime/ably";
 import { uuidSchema } from "@/lib/validation/quiz";
 
@@ -16,6 +17,7 @@ export async function GET(request: NextRequest) {
   if (!sessionId.success) return NextResponse.json({ error: "Invalid session" }, { status: 400 });
 
   const participant = await getParticipant();
+  if (participant && !(await allowOpen("ably-token", participant.id, 10, 60))) return NextResponse.json({ error: "Slow down" }, { status: 429 });
   if (participant && participant.sessionId === sessionId.data && participant.status === "active") {
     const token = await createTokenRequest("participant", sessionId.data, `p:${participant.id}`);
     return NextResponse.json(token, { headers: { "Cache-Control": "no-store" } });

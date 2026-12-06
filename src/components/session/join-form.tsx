@@ -20,7 +20,7 @@ export function JoinForm({ initialCode = "", notice }: { initialCode?: string; n
     start(async () => {
       const res = await joinAction({ code, name });
       if (!res.ok) return setError(res.error);
-      router.push(`/play/${res.code}`);
+      router.replace(`/play/${res.code}`);
     });
   }
 

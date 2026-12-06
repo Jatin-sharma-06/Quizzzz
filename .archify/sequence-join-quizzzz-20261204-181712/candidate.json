@@ -1,0 +1,210 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Participant Join Flow",
+    "output": ".archify/sequence-join-quizzzz-20261204-181712/quizzzz-join-sequence.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/Jatin-sharma-06/Quizzzz.git",
+      "provider": "github",
+      "revision": "9cec5f19562d3d178e624cc754b78f20665ef9d7"
+    }
+  },
+  "participants": [
+    {
+      "id": "player",
+      "type": "external",
+      "label": "Player",
+      "sublabel": "join code + name",
+      "sources": [
+        {
+          "path": "src/components/session/join-form.tsx",
+          "line": 1,
+          "end_line": 54
+        }
+      ]
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "Join action",
+      "sublabel": "server code",
+      "sources": [
+        {
+          "path": "src/server/services/participant-service.ts",
+          "line": 16,
+          "end_line": 45
+        },
+        {
+          "path": "src/app/join/actions.ts",
+          "line": 1,
+          "end_line": 23
+        }
+      ]
+    },
+    {
+      "id": "redis",
+      "type": "database",
+      "label": "Redis",
+      "sublabel": "rate limits",
+      "sources": [
+        {
+          "path": "src/server/redis/rate-limit.ts",
+          "line": 20,
+          "end_line": 32
+        }
+      ]
+    },
+    {
+      "id": "pg",
+      "type": "database",
+      "label": "Postgres",
+      "sublabel": "join_session RPC",
+      "sources": [
+        {
+          "path": "supabase/migrations/20260101000005_session_fns.sql",
+          "line": 1,
+          "end_line": 30
+        }
+      ]
+    },
+    {
+      "id": "ably",
+      "type": "cloud",
+      "label": "Ably",
+      "sublabel": "public channel",
+      "sources": [
+        {
+          "path": "src/server/realtime/ably.ts",
+          "line": 19,
+          "end_line": 26
+        }
+      ]
+    },
+    {
+      "id": "host",
+      "type": "external",
+      "label": "Host lobby",
+      "sublabel": "browser",
+      "sources": [
+        {
+          "path": "src/components/session/host-lobby.tsx",
+          "line": 1,
+          "end_line": 209
+        }
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "from": 150,
+      "to": 285,
+      "label": "Guard"
+    },
+    {
+      "from": 292,
+      "to": 372,
+      "label": "Admit"
+    },
+    {
+      "from": 382,
+      "to": 545,
+      "label": "Announce"
+    }
+  ],
+  "messages": [
+    {
+      "id": "submit",
+      "from": "player",
+      "to": "api",
+      "y": 170,
+      "label": "submit code + name",
+      "variant": "emphasis"
+    },
+    {
+      "id": "limit",
+      "from": "api",
+      "to": "redis",
+      "y": 200,
+      "label": "limit: 15/min IP, 6/min IP+code",
+      "variant": "security"
+    },
+    {
+      "id": "allowed",
+      "from": "redis",
+      "to": "api",
+      "y": 230,
+      "label": "allowed (fails closed)",
+      "variant": "return"
+    },
+    {
+      "id": "lookup",
+      "from": "api",
+      "to": "pg",
+      "y": 260,
+      "label": "find WAITING session by code",
+      "variant": "default"
+    },
+    {
+      "id": "rpc",
+      "from": "api",
+      "to": "pg",
+      "y": 310,
+      "label": "rpc join_session, row locked",
+      "variant": "emphasis"
+    },
+    {
+      "id": "rpc-result",
+      "from": "pg",
+      "to": "api",
+      "y": 340,
+      "label": "id or NAME_TAKEN / SESSION_FULL",
+      "variant": "return"
+    },
+    {
+      "id": "publish",
+      "from": "api",
+      "to": "ably",
+      "y": 400,
+      "label": "participant_joined",
+      "variant": "emphasis"
+    },
+    {
+      "id": "lobby",
+      "from": "ably",
+      "to": "host",
+      "y": 430,
+      "label": "player appears in lobby",
+      "variant": "emphasis"
+    },
+    {
+      "id": "cookie",
+      "from": "api",
+      "to": "player",
+      "y": 480,
+      "label": "httpOnly qz_p cookie, token hash stored",
+      "variant": "return"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "Abuse controls",
+      "items": [
+        "Per-IP and per-IP+code sliding windows",
+        "Generic error never reveals whether a code exists",
+        "Redis outage blocks joins rather than allowing guessing"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Capacity and names",
+      "items": [
+        "Session row locked FOR UPDATE inside join_session",
+        "Name unique per session after normalizing",
+        "Default cap 100 players, up to 1000"
+      ]
+    }
+  ]
+}

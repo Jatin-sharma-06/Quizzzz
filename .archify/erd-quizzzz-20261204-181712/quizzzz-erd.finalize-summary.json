@@ -1,0 +1,93 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "erd",
+  "quality": "standard",
+  "specification": {
+    "path": "D:\\Quizzzz\\.archify\\erd-quizzzz-20261204-181712\\candidate.json",
+    "sha256": "410f3de744fce3962cb432690f1fe34be5fc4404ed76a7894ec36a9720e2df9d",
+    "bytes": 18041
+  },
+  "artifact": {
+    "path": "D:\\Quizzzz\\.archify\\erd-quizzzz-20261204-181712\\quizzzz-erd.html",
+    "sha256": "bc3abedc6cbcc4c2f84cef8372175a854b2c01aabcb459b4317246a237294e78",
+    "bytes": 910476
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\Quizzzz\\.archify\\erd-quizzzz-20261204-181712\\quizzzz-erd.finalize.json",
+    "summaryReceipt": "D:\\Quizzzz\\.archify\\erd-quizzzz-20261204-181712\\quizzzz-erd.finalize-summary.json",
+    "browserCheckReceipt": "D:\\Quizzzz\\.archify\\erd-quizzzz-20261204-181712\\quizzzz-erd.browser-check.json"
+  },
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.3.4",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.3.4",
+    "severity": "normal",
+    "summary": "Defaults Explainer to lightweight offer mode with opt-in proactive and opt-out on-demand, and links contributor card replies to archify.si.",
+    "checkedAt": "2026-12-04T12:50:51.551Z",
+    "source": "cache",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.2.0 → 3.3.4. A previous check at 2026-12-04T12:50:51.551Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.3.4. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:5fe3dc8ea44ba520fb85bdd7ab7f0ceff6ee8c8957eef91d6540dc947d8c5f99"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 8322,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "visualReviewRecommendation": {
+    "action": "inspect-route-readability",
+    "signals": {
+      "routesOverSuggestedBends": 1,
+      "routesOverSuggestedStretch": 1
+    },
+    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+    "affectedRoutes": {
+      "crossings": [],
+      "detours": [
+        {
+          "relationship": {
+            "id": "quizzes-sessions",
+            "from": "quizzes",
+            "to": "quiz_sessions",
+            "label": "hosted as",
+            "collectionIndex": 5,
+            "artifactIndex": 6
+          },
+          "bends": 4,
+          "stretch": 1.711,
+          "directCorridorBlockers": [
+            {
+              "id": "questions",
+              "label": "questions",
+              "box": [
+                413,
+                372,
+                250,
+                276
+              ]
+            }
+          ]
+        }
+      ],
+      "truncated": false
+    },
+    "repair": "Advisory only: this mode places or routes these relationships itself. Report them; do not remove relationships or meaning to reduce crossings."
+  }
+}

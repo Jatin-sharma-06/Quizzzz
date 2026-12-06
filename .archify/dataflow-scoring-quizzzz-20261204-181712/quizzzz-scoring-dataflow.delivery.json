@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "7018799e-fe35-4421-91a6-17802be43f34",
+  "status": "current",
+  "command": "deliver",
+  "type": "dataflow",
+  "input": "D:\\Quizzzz\\.archify\\dataflow-scoring-quizzzz-20261204-181712\\candidate.json",
+  "output": "D:\\Quizzzz\\.archify\\dataflow-scoring-quizzzz-20261204-181712\\quizzzz-scoring-dataflow.html",
+  "specification": {
+    "sha256": "290971f9e31650172a92531df1a3e2f05964021cc007eb28cd8c089823434f06",
+    "bytes": 5423
+  },
+  "artifact": {
+    "sha256": "9ac5347db6508ac7b5b2a1adbdd56fa7fa5031609dbb0e7bd9a87600822f2f13",
+    "bytes": 850856
+  }
+}

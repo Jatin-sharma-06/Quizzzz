@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "f0fbcdb5-946d-43d4-8686-5d99a69db178",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "D:\\Quizzzz\\.archify\\workflow-access-quizzzz-20261204-181712\\candidate.json",
+  "output": "D:\\Quizzzz\\.archify\\workflow-access-quizzzz-20261204-181712\\quizzzz-access-workflow.html",
+  "specification": {
+    "sha256": "327bde8e92427d54f4b7010ecf404a933a65522440098b8a5b14a036f0c99513",
+    "bytes": 8185
+  },
+  "artifact": {
+    "sha256": "64f63168f92340d7728cf92734717eae118d8ff2b6f124ca38b7c4603339c013",
+    "bytes": 854689
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "sequence",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\Quizzzz\\.archify\\sequence-round-quizzzz-20261204-181712\\candidate.json",
+    "sha256": "1aea9dade0bd0420778ee70487d42c02b6d0dca7ec8eff031331c8a7f8c39b0f",
+    "bytes": 7012
+  },
+  "artifact": {
+    "path": "D:\\Quizzzz\\.archify\\sequence-round-quizzzz-20261204-181712\\quizzzz-round-sequence.html",
+    "sha256": "32696b97b958f546bfdbd61f1953181640e520c3870f4f5684e95bfea26eccbc",
+    "bytes": 848003
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\Quizzzz\\.archify\\sequence-round-quizzzz-20261204-181712\\quizzzz-round-sequence.finalize.json",
+    "summaryReceipt": "D:\\Quizzzz\\.archify\\sequence-round-quizzzz-20261204-181712\\quizzzz-round-sequence.finalize-summary.json",
+    "browserCheckReceipt": "D:\\Quizzzz\\.archify\\sequence-round-quizzzz-20261204-181712\\quizzzz-round-sequence.browser-check.json"
+  },
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.3.4",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.3.4",
+    "severity": "normal",
+    "summary": "Defaults Explainer to lightweight offer mode with opt-in proactive and opt-out on-demand, and links contributor card replies to archify.si.",
+    "checkedAt": "2026-12-04T12:50:51.551Z",
+    "source": "cache",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.2.0 → 3.3.4. A previous check at 2026-12-04T12:50:51.551Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.3.4. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:5fe3dc8ea44ba520fb85bdd7ab7f0ceff6ee8c8957eef91d6540dc947d8c5f99"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 7543,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

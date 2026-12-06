@@ -1,0 +1,83 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "architecture",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\Quizzzz\\.archify\\architecture-quizzzz-20261204-181712\\candidate.json",
+    "sha256": "1399980758d8fa7c2d4eb0f2a7a2ee5378e69297321f20bf097ac32f6db79ed8",
+    "bytes": 4952
+  },
+  "artifact": {
+    "path": "D:\\Quizzzz\\.archify\\architecture-quizzzz-20261204-181712\\quizzzz-architecture.html",
+    "sha256": "188fbe8cee535cb4777707f5badcc5e39aa8c234d351c8df95d63327b9c6e4af",
+    "bytes": 853248
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\Quizzzz\\.archify\\architecture-quizzzz-20261204-181712\\quizzzz-architecture.finalize.json",
+    "summaryReceipt": "D:\\Quizzzz\\.archify\\architecture-quizzzz-20261204-181712\\quizzzz-architecture.finalize-summary.json",
+    "browserCheckReceipt": "D:\\Quizzzz\\.archify\\architecture-quizzzz-20261204-181712\\quizzzz-architecture.browser-check.json"
+  },
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.3.2",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.3.2",
+    "severity": "normal",
+    "summary": "Includes archify-pr in default installs, adds offline in-page update notices with Agent prompts, speeds slow update checks, and polishes PR diagrams.",
+    "checkedAt": "2026-11-27T16:22:20.154Z",
+    "source": "cache",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.2.0 → 3.3.2. A previous check at 2026-11-27T16:22:20.154Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.3.2. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:932d915f83fdbf44796cc6b20b085455a763491306e1b8dee92047e11dddc0ea"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 7584,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "visualReviewRecommendation": {
+    "action": "inspect-route-readability",
+    "signals": {
+      "routesOverSuggestedBends": 1
+    },
+    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+    "affectedRoutes": {
+      "crossings": [],
+      "detours": [
+        {
+          "relationship": {
+            "id": "engine-qstash",
+            "from": "engine",
+            "to": "qstash",
+            "label": "schedule",
+            "collectionIndex": 8,
+            "artifactIndex": 9
+          },
+          "bends": 3,
+          "stretch": 1
+        }
+      ],
+      "truncated": false
+    },
+    "hints": [
+      "engine → qstash needs 3 bends: move node engine or qstash so they share a row or column with matching centers, or sit diagonally with a clear corner."
+    ],
+    "repair": "Trace these relationships at the desktop viewport. For Architecture, use references/architecture-layout-repair.md: reflow a blocked main path or tangled connected scene, and repair an isolated defect locally only when the surrounding composition is accepted. Preserve all semantic content and user-fixed geometry. Rerun finalize once after the edit."
+  }
+}

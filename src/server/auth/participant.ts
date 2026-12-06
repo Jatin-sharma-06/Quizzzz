@@ -19,6 +19,14 @@ export async function setParticipantCookie(token: string) {
   });
 }
 
+/** Removes the participant cookie and returns the hash of the token it held (to drop the identity cache), or null. */
+export async function clearParticipantCookie(): Promise<string | null> {
+  const store = await cookies();
+  const token = store.get(PARTICIPANT_COOKIE)?.value;
+  store.delete(PARTICIPANT_COOKIE);
+  return token ? hashToken(token) : null;
+}
+
 export type ParticipantIdentity = {
   id: string;
   sessionId: string;

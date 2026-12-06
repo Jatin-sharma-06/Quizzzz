@@ -5,6 +5,7 @@ import { HostLobby } from "@/components/session/host-lobby";
 import { requireUser } from "@/server/auth/session";
 import { getHostSession } from "@/server/services/session-service";
 import { getLiveState } from "@/server/services/engine-service";
+import { expireStaleSessions } from "@/server/services/expiry-service";
 import { publicEnv } from "@/lib/env";
 import { uuidSchema } from "@/lib/validation/quiz";
 
@@ -15,8 +16,12 @@ export default async function HostSessionPage({ params }: { params: Promise<{ id
   const { id } = await params;
   if (!uuidSchema.safeParse(id).success) notFound();
   await requireUser();
-  const session = await getHostSession(id); // RLS: null unless the caller hosts it (or is admin)
+  let session = await getHostSession(id); // RLS: null unless the caller hosts it (or is admin)
   if (!session) notFound();
+  // Only the verified host/admin reaches here. If this session has been open for over 24h, end it now instead of waiting for the hourly job.
+  if (["CREATED", "WAITING", "LIVE", "PAUSED"].includes(session.status) && (await expireStaleSessions({ sessionId: session.id })).length) {
+    session = (await getHostSession(id)) ?? session;
+  }
   const live = await getLiveState(session.id);
 
   return (

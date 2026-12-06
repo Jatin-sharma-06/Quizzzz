@@ -13,6 +13,7 @@
     "predev": "node scripts/copy-ably.mjs",
     "prebuild": "node scripts/copy-ably.mjs",
     "loadtest": "node scripts/loadtest.mjs",
+    "schedule:expiry": "node --env-file=.env.local scripts/schedule-expiry.mjs",
     "test:integration": "vitest run --config vitest.integration.config.ts",
     "test:e2e": "playwright test"
   },

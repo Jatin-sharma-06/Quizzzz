@@ -1,23 +1,27 @@
 "use server";
 
 import { headers } from "next/headers";
-import { setParticipantCookie } from "@/server/auth/participant";
-import { joinSession } from "@/server/services/participant-service";
+import { clearParticipantCookie, getParticipant, setParticipantCookie } from "@/server/auth/participant";
+import { joinSession, leaveSession } from "@/server/services/participant-service";
+import { allowOpen } from "@/server/redis/rate-limit";
 import { joinInputSchema } from "@/lib/validation/session";
+import { clientIp } from "@/server/http";
 
 type Res = { ok: true; code: string } | { ok: false; error: string };
-
-async function clientIp(): Promise<string> {
-  const h = await headers();
-  // On Vercel x-forwarded-for is set by the platform; take the first (client) hop.
-  return h.get("x-forwarded-for")?.split(",")[0]?.trim() || h.get("x-real-ip") || "unknown";
-}
 
 export async function joinAction(input: unknown): Promise<Res> {
   const parsed = joinInputSchema.safeParse(input);
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid input." };
-  const res = await joinSession(parsed.data, await clientIp());
+  const res = await joinSession(parsed.data, clientIp(await headers()));
   if (!res.ok) return res;
   await setParticipantCookie(res.data.token);
   return { ok: true, code: res.data.code };
+}
+
+/** "Leave quiz": really leaves (frees the seat and name) and forgets this browser. Always ends signed out of the quiz. */
+export async function leaveQuizAction(): Promise<{ ok: true }> {
+  const me = await getParticipant();
+  const tokenHash = await clearParticipantCookie();
+  if (me && (await allowOpen("leave", me.id, 5, 60))) await leaveSession(me, tokenHash);
+  return { ok: true };
 }

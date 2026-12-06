@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getParticipant } from "@/server/auth/participant";
 import { createSupabaseAdminClient } from "@/server/db/supabase-server";
+import { allowOpen } from "@/server/redis/rate-limit";
 import { getFinalResults, getMyStanding } from "@/server/services/standings-service";
 
 export const dynamic = "force-dynamic";
@@ -14,6 +15,7 @@ const body = z.object({ questionId: z.string().uuid().optional() });
 export async function POST(req: Request) {
   const me = await getParticipant();
   if (!me || me.status !== "active") return NextResponse.json({ error: "Not in a quiz" }, { status: 401 });
+  if (!(await allowOpen("standing", me.id, 20, 10))) return NextResponse.json({ error: "Slow down" }, { status: 429 });
   const parsed = body.safeParse(await req.json().catch(() => ({})));
   if (!parsed.success) return NextResponse.json({ error: "Bad request" }, { status: 400 });
   const headers = { "Cache-Control": "no-store" };

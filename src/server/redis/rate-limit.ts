@@ -30,3 +30,15 @@ export async function allow(name: string, key: string, max: number, windowSecond
     return false;
   }
 }
+
+/**
+ * Same as allow() but FAILS OPEN: for gameplay endpoints, where a Redis blip must not lock every player out.
+ * It still stops a single client from hammering expensive endpoints while Redis is healthy.
+ */
+export async function allowOpen(name: string, key: string, max: number, windowSeconds: number): Promise<boolean> {
+  try {
+    return (await limiter(name, max, windowSeconds).limit(key)).success;
+  } catch {
+    return true;
+  }
+}

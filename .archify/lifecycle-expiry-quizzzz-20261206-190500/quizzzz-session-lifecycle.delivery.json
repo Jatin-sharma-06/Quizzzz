@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "c7b5a402-df30-40ad-a67c-e280e79f541b",
+  "status": "current",
+  "command": "deliver",
+  "type": "lifecycle",
+  "input": "D:\\Quizzzz\\.archify\\lifecycle-expiry-quizzzz-20261206-190500\\candidate.json",
+  "output": "D:\\Quizzzz\\.archify\\lifecycle-expiry-quizzzz-20261206-190500\\quizzzz-session-lifecycle.html",
+  "specification": {
+    "sha256": "57a7aaac034a57dd82c7a0a1bac52d3d5c8232a8813b21adaf65e76f44116934",
+    "bytes": 2790
+  },
+  "artifact": {
+    "sha256": "82daa980b31052a426e5c8ae09dc19afa672f5133e0338676642c3b4c847d6fb",
+    "bytes": 838533
+  }
+}

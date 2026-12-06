@@ -1,0 +1,314 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Live Question Round: Realtime Sequence",
+    "output": ".archify/sequence-round-quizzzz-20261204-181712/quizzzz-round-sequence.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/Jatin-sharma-06/Quizzzz.git",
+      "provider": "github",
+      "revision": "9cec5f19562d3d178e624cc754b78f20665ef9d7"
+    }
+  },
+  "participants": [
+    {
+      "id": "host",
+      "type": "external",
+      "label": "Host",
+      "sublabel": "browser",
+      "sources": [
+        {
+          "path": "src/components/session/host-live.tsx",
+          "line": 60,
+          "end_line": 95
+        }
+      ]
+    },
+    {
+      "id": "api",
+      "type": "backend",
+      "label": "Server",
+      "sublabel": "actions + API",
+      "sources": [
+        {
+          "path": "src/server/services/engine-service.ts",
+          "line": 124,
+          "end_line": 157
+        },
+        {
+          "path": "src/server/services/answer-service.ts",
+          "line": 17,
+          "end_line": 52
+        },
+        {
+          "path": "src/app/api/internal/close-question/route.ts",
+          "line": 14,
+          "end_line": 23
+        }
+      ]
+    },
+    {
+      "id": "redis",
+      "type": "database",
+      "label": "Redis",
+      "sublabel": "live state",
+      "sources": [
+        {
+          "path": "src/server/redis/keys.ts",
+          "line": 1,
+          "end_line": 17
+        }
+      ]
+    },
+    {
+      "id": "pg",
+      "type": "database",
+      "label": "Postgres",
+      "sublabel": "source of truth",
+      "sources": [
+        {
+          "path": "supabase/migrations/20260101000006_standings_fn.sql",
+          "line": 1,
+          "end_line": 24
+        }
+      ]
+    },
+    {
+      "id": "qstash",
+      "type": "messagebus",
+      "label": "QStash",
+      "sublabel": "delayed job",
+      "sources": [
+        {
+          "path": "src/server/jobs/qstash.ts",
+          "line": 14,
+          "end_line": 25
+        }
+      ]
+    },
+    {
+      "id": "ably",
+      "type": "cloud",
+      "label": "Ably",
+      "sublabel": "public channel",
+      "sources": [
+        {
+          "path": "src/server/realtime/ably.ts",
+          "line": 10,
+          "end_line": 26
+        }
+      ]
+    },
+    {
+      "id": "player",
+      "type": "external",
+      "label": "Player",
+      "sublabel": "anonymous browser",
+      "sources": [
+        {
+          "path": "src/components/session/question-view.tsx",
+          "line": 28,
+          "end_line": 70
+        }
+      ]
+    }
+  ],
+  "segments": [
+    {
+      "from": 150,
+      "to": 332,
+      "label": "Start question"
+    },
+    {
+      "from": 342,
+      "to": 485,
+      "label": "Answer"
+    },
+    {
+      "from": 492,
+      "to": 665,
+      "label": "Close + reveal"
+    },
+    {
+      "from": 675,
+      "to": 710,
+      "label": "Advance"
+    }
+  ],
+  "messages": [
+    {
+      "id": "start",
+      "from": "host",
+      "to": "api",
+      "y": 170,
+      "label": "start / next question",
+      "variant": "emphasis"
+    },
+    {
+      "id": "persist",
+      "from": "api",
+      "to": "pg",
+      "y": 200,
+      "label": "save question + deadline",
+      "variant": "default"
+    },
+    {
+      "id": "key",
+      "from": "api",
+      "to": "redis",
+      "y": 230,
+      "label": "SET cur incl. answer key",
+      "variant": "security"
+    },
+    {
+      "id": "schedule",
+      "from": "api",
+      "to": "qstash",
+      "y": 260,
+      "label": "schedule close job",
+      "variant": "dashed"
+    },
+    {
+      "id": "started",
+      "from": "api",
+      "to": "ably",
+      "y": 290,
+      "label": "question_started, no key",
+      "variant": "emphasis"
+    },
+    {
+      "id": "fanout",
+      "from": "ably",
+      "to": "player",
+      "y": 320,
+      "label": "question_started",
+      "variant": "emphasis"
+    },
+    {
+      "id": "answer",
+      "from": "player",
+      "to": "api",
+      "y": 350,
+      "label": "POST /api/answer",
+      "variant": "emphasis"
+    },
+    {
+      "id": "dedupe",
+      "from": "api",
+      "to": "redis",
+      "y": 380,
+      "label": "check clock, SET NX answered",
+      "variant": "security"
+    },
+    {
+      "id": "insert",
+      "from": "api",
+      "to": "pg",
+      "y": 410,
+      "label": "insert participant_answers",
+      "variant": "default"
+    },
+    {
+      "id": "count",
+      "from": "api",
+      "to": "redis",
+      "y": 440,
+      "label": "INCR answer count",
+      "variant": "dashed"
+    },
+    {
+      "id": "ack",
+      "from": "api",
+      "to": "player",
+      "y": 470,
+      "label": "ok, correctness hidden",
+      "variant": "return"
+    },
+    {
+      "id": "job",
+      "from": "qstash",
+      "to": "api",
+      "y": 500,
+      "label": "signed POST close-question",
+      "variant": "dashed"
+    },
+    {
+      "id": "standings",
+      "from": "api",
+      "to": "pg",
+      "y": 530,
+      "label": "answer counts + standings RPC",
+      "variant": "default"
+    },
+    {
+      "id": "board",
+      "from": "api",
+      "to": "redis",
+      "y": 560,
+      "label": "cache board, SET NX closed",
+      "variant": "security"
+    },
+    {
+      "id": "reveal",
+      "from": "api",
+      "to": "ably",
+      "y": 590,
+      "label": "question_closed + reveal",
+      "variant": "emphasis"
+    },
+    {
+      "id": "reveal-player",
+      "from": "ably",
+      "to": "player",
+      "y": 620,
+      "label": "question_closed",
+      "variant": "emphasis"
+    },
+    {
+      "id": "sync",
+      "from": "player",
+      "to": "api",
+      "y": 650,
+      "label": "fallback: POST /api/sync",
+      "variant": "dashed"
+    },
+    {
+      "id": "advance",
+      "from": "host",
+      "to": "api",
+      "y": 690,
+      "label": "auto-advance after 8 s",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "Secrecy",
+      "items": [
+        "Answer key lives only in Redis until the question closes",
+        "Ably carries no correctness before the reveal",
+        "Clients never publish on channels"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Exactly-once reveal",
+      "items": [
+        "QStash, host tab and player sync can all try to close",
+        "Redis SET NX on the closed marker lets only the first broadcast",
+        "Players still fetch their own rank from /api/standing"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Fallback path",
+      "items": [
+        "QStash is skipped when the app URL is localhost",
+        "Host and player browsers call close-if-expired instead",
+        "Ably publish failures are logged, DB stays truth"
+      ]
+    }
+  ]
+}

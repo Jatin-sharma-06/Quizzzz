@@ -15,6 +15,7 @@ export default async function PlayPage({ params }: { params: Promise<{ code: str
   const me = await getParticipant();
   if (!me) redirect(`/join?code=${parsed.data}`);
   if (me.status === "removed") redirect("/join?removed=1");
+  if (me.status !== "active") redirect("/join");
 
   const { data: session } = await createSupabaseAdminClient()
     .from("quiz_sessions")

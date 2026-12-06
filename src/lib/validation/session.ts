@@ -27,7 +27,9 @@ export const displayNameSchema = z
       .min(1, "Enter a name")
       .max(30, "Name is too long (max 30)")
       // eslint-disable-next-line no-control-regex
-      .refine((v) => !/[\u0000-\u001f\u007f<>]/.test(v), "Name contains invalid characters"),
+      .refine((v) => !/[\u0000-\u001f\u007f<>]/.test(v), "Name contains invalid characters")
+      // Format chars (zero-width, bidi overrides) allow invisible or spoofed names; a name needs a visible character.
+      .refine((v) => !/[\p{Cf}\p{Cn}\p{Co}\p{Cs}]/u.test(v) && /[\p{L}\p{N}\p{S}\p{P}]/u.test(v), "Name contains invalid characters"),
   );
 
 export const joinInputSchema = z.object({ code: joinCodeSchema, name: displayNameSchema });

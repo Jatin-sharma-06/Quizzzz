@@ -2,6 +2,7 @@ import Link from "next/link";
 import { LogOut, Menu, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { signOut } from "@/app/auth/actions";
+import { LeaveQuizButton } from "@/components/session/leave-quiz-button";
 import { ThemeToggle } from "./theme-toggle";
 
 const HOST_HREF = "/quizzes?status=published";
@@ -23,9 +24,7 @@ export function SiteHeader({ signedIn, variant = "default" }: { signedIn: boolea
         {variant === "player" ? (
           <nav className="flex items-center gap-2">
             <ThemeToggle />
-            <Button asChild variant="outline" size="sm">
-              <Link href="/join">Leave quiz</Link>
-            </Button>
+            <LeaveQuizButton />
           </nav>
         ) : (
           <nav className="flex items-center gap-2" aria-label="Main">

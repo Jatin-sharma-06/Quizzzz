@@ -1,6 +1,7 @@
 import "server-only";
 import { createSupabaseAdminClient } from "@/server/db/supabase-server";
-import { hashToken, newToken } from "@/server/auth/participant";
+import { hashToken, identityKey, newToken, type ParticipantIdentity } from "@/server/auth/participant";
+import { redis } from "@/server/redis/client";
 import { publicChannel, publish } from "@/server/realtime/ably";
 import { allow } from "@/server/redis/rate-limit";
 import { findJoinableSession } from "./session-service";
@@ -42,4 +43,19 @@ export async function joinSession(
 
   await publish(publicChannel(session.id), "participant_joined", { id: participantId, displayName: input.name });
   return { ok: true, data: { token, participantId, code: input.code } };
+}
+
+/**
+ * A player leaves on their own. Identity comes from the verified cookie (never from client input), so nobody can remove
+ * someone else. The cached identity is dropped immediately so the old cookie stops working at once.
+ */
+export async function leaveSession(me: ParticipantIdentity, tokenHash: string | null): Promise<void> {
+  if (tokenHash) await redis().del(identityKey(tokenHash)).catch(() => {});
+  if (me.status !== "active") return;
+  const { data, error } = await createSupabaseAdminClient().rpc("leave_participant", { p_session_id: me.sessionId, p_participant_id: me.id });
+  if (error) {
+    console.error("[leave] rpc failed", error);
+    return;
+  }
+  if (data) await publish(publicChannel(me.sessionId), "participant_left", { participantId: me.id });
 }

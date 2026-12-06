@@ -27,12 +27,15 @@ export async function middleware(request: NextRequest) {
     /* Supabase unreachable / unconfigured: treat as signed out */
   }
   const path = request.nextUrl.pathname;
+  // Private pages must never be served from the browser's back/forward cache after sign-out.
+  const isPrivate = PROTECTED.some((p) => path === p || path.startsWith(p + "/")) || path.startsWith("/play/");
   if (!user && PROTECTED.some((p) => path === p || path.startsWith(p + "/"))) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     url.searchParams.set("next", path);
     return NextResponse.redirect(url);
   }
+  if (isPrivate) response.headers.set("Cache-Control", "no-store");
   return response;
 }
 

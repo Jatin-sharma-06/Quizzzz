@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "workflow",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\Quizzzz\\.archify\\workflow-access-quizzzz-20261204-181712\\candidate.json",
+    "sha256": "327bde8e92427d54f4b7010ecf404a933a65522440098b8a5b14a036f0c99513",
+    "bytes": 8185
+  },
+  "artifact": {
+    "path": "D:\\Quizzzz\\.archify\\workflow-access-quizzzz-20261204-181712\\quizzzz-access-workflow.html",
+    "sha256": "64f63168f92340d7728cf92734717eae118d8ff2b6f124ca38b7c4603339c013",
+    "bytes": 854689
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\Quizzzz\\.archify\\workflow-access-quizzzz-20261204-181712\\quizzzz-access-workflow.finalize.json",
+    "summaryReceipt": "D:\\Quizzzz\\.archify\\workflow-access-quizzzz-20261204-181712\\quizzzz-access-workflow.finalize-summary.json",
+    "browserCheckReceipt": "D:\\Quizzzz\\.archify\\workflow-access-quizzzz-20261204-181712\\quizzzz-access-workflow.browser-check.json"
+  },
+  "update": {
+    "status": "update_available",
+    "installedVersion": "3.2.0",
+    "availableVersion": "3.3.4",
+    "releaseNotes": "https://github.com/tt-a1i/archify/releases/tag/v3.3.4",
+    "severity": "normal",
+    "summary": "Defaults Explainer to lightweight offer mode with opt-in proactive and opt-out on-demand, and links contributor card replies to archify.si.",
+    "checkedAt": "2026-12-04T12:50:51.551Z",
+    "source": "cache",
+    "noticeRequired": true,
+    "noticeText": "Archify update: 3.2.0 → 3.3.4. A previous check at 2026-12-04T12:50:51.551Z found a newer release. Release notes: https://github.com/tt-a1i/archify/releases/tag/v3.3.4. Would you like me to update Archify?",
+    "eventKey": "archify@sha256:5fe3dc8ea44ba520fb85bdd7ab7f0ceff6ee8c8957eef91d6540dc947d8c5f99"
+  },
+  "visualReview": "not-requested",
+  "durationMs": 7528,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

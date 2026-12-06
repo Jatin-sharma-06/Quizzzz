@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "2c7f2479-fd6f-4729-8aa5-c056b8f8d88c",
+  "status": "current",
+  "command": "deliver",
+  "type": "lifecycle",
+  "input": "D:\\Quizzzz\\.archify\\lifecycle-session-quizzzz-20261204-181712\\candidate.json",
+  "output": "D:\\Quizzzz\\.archify\\lifecycle-session-quizzzz-20261204-181712\\quizzzz-session-lifecycle.html",
+  "specification": {
+    "sha256": "6a69b061f4c4270b763d6ab73a4eb344e4bfb36eb9fd0f5f4d7126cfa2d037e7",
+    "bytes": 2957
+  },
+  "artifact": {
+    "sha256": "05912bc46f6c1c0cbe2f04acaaa8d37850b8d2dc7346e1e12d36617973d91a55",
+    "bytes": 837141
+  }
+}

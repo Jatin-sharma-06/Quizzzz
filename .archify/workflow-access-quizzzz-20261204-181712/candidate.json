@@ -1,0 +1,360 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Authentication, Roles and Access Control",
+    "output": ".archify/workflow-access-quizzzz-20261204-181712/quizzzz-access-workflow.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/Jatin-sharma-06/Quizzzz.git",
+      "provider": "github",
+      "revision": "9cec5f19562d3d178e624cc754b78f20665ef9d7"
+    }
+  },
+  "lanes": [
+    {
+      "id": "hosts",
+      "label": "Host / Admin side"
+    },
+    {
+      "id": "players",
+      "label": "Participant side"
+    },
+    {
+      "id": "server",
+      "label": "Server code"
+    },
+    {
+      "id": "data",
+      "label": "Data stores",
+      "variant": "exception"
+    }
+  ],
+  "mainPath": [
+    "host",
+    "mw",
+    "action",
+    "guard",
+    "rls"
+  ],
+  "nodes": [
+    {
+      "id": "host",
+      "lane": "hosts",
+      "col": 0,
+      "type": "external",
+      "label": "Host / Admin",
+      "sublabel": "Supabase session cookie",
+      "width": 132
+    },
+    {
+      "id": "mw",
+      "lane": "hosts",
+      "col": 1,
+      "type": "security",
+      "label": "Middleware",
+      "sublabel": "getUser() check",
+      "width": 132,
+      "sources": [
+        {
+          "path": "src/middleware.ts",
+          "line": 4,
+          "end_line": 37
+        }
+      ]
+    },
+    {
+      "id": "login",
+      "lane": "hosts",
+      "col": 2,
+      "type": "frontend",
+      "label": "Login redirect",
+      "sublabel": "/login?next=path",
+      "width": 132,
+      "sources": [
+        {
+          "path": "src/middleware.ts",
+          "line": 29,
+          "end_line": 35
+        }
+      ]
+    },
+    {
+      "id": "player",
+      "lane": "players",
+      "col": 0,
+      "type": "external",
+      "label": "Participant",
+      "sublabel": "anonymous, qz_p cookie",
+      "width": 132
+    },
+    {
+      "id": "papi",
+      "lane": "players",
+      "col": 1,
+      "type": "backend",
+      "label": "API route",
+      "sublabel": "answer / sync / standing",
+      "width": 132,
+      "sources": [
+        {
+          "path": "src/app/api/answer/route.ts",
+          "line": 1,
+          "end_line": 21
+        },
+        {
+          "path": "src/app/api/standing/route.ts",
+          "line": 1,
+          "end_line": 29
+        }
+      ]
+    },
+    {
+      "id": "ident",
+      "lane": "players",
+      "col": 2,
+      "type": "security",
+      "label": "getParticipant",
+      "sublabel": "hash lookup, Redis-cached",
+      "width": 132,
+      "sources": [
+        {
+          "path": "src/server/auth/participant.ts",
+          "line": 29,
+          "end_line": 32
+        },
+        {
+          "path": "src/server/auth/participant.ts",
+          "line": 34,
+          "end_line": 53
+        }
+      ]
+    },
+    {
+      "id": "atok",
+      "lane": "players",
+      "col": 3,
+      "type": "security",
+      "label": "Ably token",
+      "sublabel": "role from server identity",
+      "width": 132,
+      "sources": [
+        {
+          "path": "src/app/api/ably-token/route.ts",
+          "line": 14,
+          "end_line": 34
+        },
+        {
+          "path": "src/server/realtime/ably.ts",
+          "line": 31,
+          "end_line": 37
+        }
+      ]
+    },
+    {
+      "id": "action",
+      "lane": "server",
+      "col": 2,
+      "type": "backend",
+      "label": "Page / server action",
+      "sublabel": "sessions, quizzes, admin",
+      "width": 132,
+      "sources": [
+        {
+          "path": "src/app/sessions/actions.ts",
+          "line": 15,
+          "end_line": 33
+        }
+      ]
+    },
+    {
+      "id": "guard",
+      "lane": "server",
+      "col": 3,
+      "type": "security",
+      "label": "Role guard",
+      "sublabel": "requireUser, getAdmin",
+      "width": 132,
+      "sources": [
+        {
+          "path": "src/server/auth/session.ts",
+          "line": 18,
+          "end_line": 37
+        }
+      ]
+    },
+    {
+      "id": "svc",
+      "lane": "server",
+      "col": 5,
+      "type": "backend",
+      "label": "Service role",
+      "sublabel": "server-only writes",
+      "width": 132,
+      "sources": [
+        {
+          "path": "src/server/services/answer-service.ts",
+          "line": 17,
+          "end_line": 52
+        }
+      ]
+    },
+    {
+      "id": "rls",
+      "lane": "data",
+      "col": 3,
+      "type": "database",
+      "label": "Postgres RLS",
+      "sublabel": "owner or is_admin()",
+      "width": 132,
+      "sources": [
+        {
+          "path": "supabase/migrations/20260101000002_rls.sql",
+          "line": 1,
+          "end_line": 60
+        }
+      ]
+    },
+    {
+      "id": "tables",
+      "lane": "data",
+      "col": 5,
+      "type": "database",
+      "label": "Tables",
+      "sublabel": "anon has no grants",
+      "width": 132,
+      "sources": [
+        {
+          "path": "supabase/migrations/20260101000002_rls.sql",
+          "line": 16,
+          "end_line": 22
+        }
+      ]
+    },
+    {
+      "id": "admin",
+      "lane": "server",
+      "col": 4,
+      "type": "backend",
+      "label": "Admin service",
+      "sublabel": "/mymamji, audit-logged",
+      "width": 132,
+      "sources": [
+        {
+          "path": "src/server/services/admin-service.ts",
+          "line": 71,
+          "end_line": 90
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "e-host-mw",
+      "from": "host",
+      "to": "mw",
+      "label": "request",
+      "variant": "default"
+    },
+    {
+      "id": "e-mw-action",
+      "from": "mw",
+      "to": "action",
+      "label": "valid session",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e-mw-login",
+      "from": "mw",
+      "to": "login",
+      "label": "no user",
+      "variant": "security",
+      "role": "error"
+    },
+    {
+      "id": "e-action-guard",
+      "from": "action",
+      "to": "guard",
+      "label": "who is this?",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e-guard-rls",
+      "from": "guard",
+      "to": "rls",
+      "label": "user-scoped client",
+      "variant": "emphasis"
+    },
+    {
+      "id": "e-guard-admin",
+      "from": "guard",
+      "to": "admin",
+      "label": "role admin, active",
+      "variant": "security",
+      "role": "branch"
+    },
+    {
+      "id": "e-rls-tables",
+      "from": "rls",
+      "to": "tables",
+      "label": "own rows only",
+      "variant": "default"
+    },
+    {
+      "id": "e-player-papi",
+      "from": "player",
+      "to": "papi",
+      "label": "cookie",
+      "variant": "default"
+    },
+    {
+      "id": "e-papi-ident",
+      "from": "papi",
+      "to": "ident",
+      "label": "who is this?",
+      "variant": "default"
+    },
+    {
+      "id": "e-ident-atok",
+      "from": "ident",
+      "to": "atok",
+      "label": "participant role",
+      "variant": "security"
+    },
+    {
+      "id": "e-ident-svc",
+      "from": "ident",
+      "to": "svc",
+      "label": "active only",
+      "variant": "security"
+    },
+    {
+      "id": "e-svc-tables",
+      "from": "svc",
+      "to": "tables",
+      "label": "service role",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "Two identities",
+      "items": [
+        "Hosts and admins use Supabase auth, revalidated server-side with getUser()",
+        "Players are anonymous: httpOnly cookie, only the SHA-256 hash is stored",
+        "Role is decided on the server, never from a query parameter"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Gotchas",
+      "items": [
+        "Middleware skips /api, so API routes authenticate themselves",
+        "Admin mutations re-check getAdmin and write audit_logs",
+        "Profile grants allow editing display_name only, blocking role escalation",
+        "Participant identity is cached in Redis for 120 s; removal deletes the cache entry"
+      ]
+    }
+  ]
+}

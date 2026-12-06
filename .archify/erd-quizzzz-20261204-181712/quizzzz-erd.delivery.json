@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "69c03b4c-cebf-4f95-9a42-1db4bb536819",
+  "status": "current",
+  "command": "deliver",
+  "type": "erd",
+  "input": "D:\\Quizzzz\\.archify\\erd-quizzzz-20261204-181712\\candidate.json",
+  "output": "D:\\Quizzzz\\.archify\\erd-quizzzz-20261204-181712\\quizzzz-erd.html",
+  "specification": {
+    "sha256": "410f3de744fce3962cb432690f1fe34be5fc4404ed76a7894ec36a9720e2df9d",
+    "bytes": 18041
+  },
+  "artifact": {
+    "sha256": "bc3abedc6cbcc4c2f84cef8372175a854b2c01aabcb459b4317246a237294e78",
+    "bytes": 910476
+  }
+}

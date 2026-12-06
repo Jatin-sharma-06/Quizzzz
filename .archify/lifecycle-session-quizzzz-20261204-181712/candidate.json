@@ -1,0 +1,30 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Quiz Session Lifecycle",
+    "output": ".archify/lifecycle-session-quizzzz-20261204-181712/quizzzz-session-lifecycle.html",
+    "quality_profile": "showcase",
+    "repository": { "url": "https://github.com/Jatin-sharma-06/Quizzzz.git", "provider": "github", "revision": "9cec5f19562d3d178e624cc754b78f20665ef9d7" }
+  },
+  "mainPath": ["waiting", "live", "completed"],
+  "states": [
+    { "id": "waiting", "type": "start", "label": "WAITING", "sublabel": "lobby open, join code live", "tag": "created here", "step": "01", "sources": [{ "path": "src/server/services/session-service.ts", "line": 23, "end_line": 50 }] },
+    { "id": "live", "type": "active", "label": "LIVE", "sublabel": "questions running", "tag": "host started", "step": "02", "sources": [{ "path": "src/server/services/engine-service.ts", "line": 166, "end_line": 192 }] },
+    { "id": "completed", "type": "success", "label": "COMPLETED", "sublabel": "final ranks computed", "tag": "terminal", "step": "03", "sources": [{ "path": "src/server/services/engine-service.ts", "line": 308, "end_line": 328 }] },
+    { "id": "paused", "type": "waiting", "label": "PAUSED", "sublabel": "clock frozen", "tag": "host action", "sources": [{ "path": "src/server/services/engine-service.ts", "line": 226, "end_line": 279 }] },
+    { "id": "cancelled", "type": "failure", "label": "CANCELLED", "sublabel": "lobby closed unstarted", "tag": "terminal", "sources": [{ "path": "src/server/services/session-service.ts", "line": 113, "end_line": 124 }] }
+  ],
+  "transitions": [
+    { "id": "waiting-live", "from": "waiting", "to": "live", "label": "host starts", "note": "Needs at least 1 player; conditional UPDATE WAITING to LIVE is the lock", "variant": "emphasis" },
+    { "id": "live-completed", "from": "live", "to": "completed", "label": "end quiz", "note": "finalize_session_results runs in one DB transaction" },
+    { "id": "live-paused", "from": "live", "to": "paused", "label": "pause", "note": "paused_at stored; remaining time frozen", "variant": "dashed" },
+    { "id": "paused-live", "from": "paused", "to": "live", "label": "resume", "note": "deadline shifted by paused time" },
+    { "id": "paused-completed", "from": "paused", "to": "completed", "label": "end quiz" },
+    { "id": "waiting-cancelled", "from": "waiting", "to": "cancelled", "label": "host cancels", "note": "Only CREATED or WAITING can be cancelled", "variant": "security" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "Guards", "items": ["Every host action first checks assertHost via RLS", "Transitions are conditional UPDATEs, so concurrent clicks cannot double-apply", "Join only allowed while WAITING"] },
+    { "dot": "amber", "title": "Notes", "items": ["Enum also has CREATED, but createSession inserts WAITING directly", "Join codes are unique only among non-terminal sessions", "Questions of a hosted quiz are locked"] }
+  ]
+}

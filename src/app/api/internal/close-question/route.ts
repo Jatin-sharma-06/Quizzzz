@@ -16,7 +16,13 @@ export async function POST(request: NextRequest) {
   if (!(await verifyQStash(request.headers.get("upstash-signature"), raw))) {
     return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
   }
-  const parsed = bodySchema.safeParse(JSON.parse(raw || "null"));
+  let json: unknown = null;
+  try {
+    json = JSON.parse(raw);
+  } catch {
+    /* falls through to the 400 below */
+  }
+  const parsed = bodySchema.safeParse(json);
   if (!parsed.success) return NextResponse.json({ error: "Bad request" }, { status: 400 });
   await closeIfExpired(parsed.data.sessionId);
   return NextResponse.json({ ok: true });

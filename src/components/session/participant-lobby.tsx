@@ -3,6 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Users, Wifi, WifiOff } from "lucide-react";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { useSessionChannel } from "@/lib/realtime/use-session-channel";
 import { QuestionView } from "./question-view";
@@ -57,6 +59,9 @@ export function ParticipantLobby(props: {
         if (d.participantId === props.myId) router.replace("/join?removed=1");
         else setCount((c) => Math.max(0, c - 1));
       },
+      participant_left: (d: { participantId: string }) => {
+        if (d.participantId !== props.myId) setCount((c) => Math.max(0, c - 1));
+      },
       session_cancelled: () => setCancelled(true),
       question_started: (phase: QuestionPhase) => setLive({ phase, offset: phase.serverNow - Date.now(), myOptionId: null }),
       question_closed: (d: { reveal: Reveal }) => applyReveal(d.reveal),
@@ -97,6 +102,14 @@ export function ParticipantLobby(props: {
       <Card className="p-8 text-center">
         <h1 className="text-xl font-bold">This quiz was cancelled</h1>
         <p className="mt-2 text-sm text-muted-foreground">The host ended the session before it started.</p>
+        <div className="mt-6 flex flex-wrap justify-center gap-2">
+          <Button asChild>
+            <Link href="/join">Join another quiz</Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link href="/">Home</Link>
+          </Button>
+        </div>
       </Card>
     );
   }

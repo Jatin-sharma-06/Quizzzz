@@ -33,7 +33,7 @@ export function QuizActions({ quizId, status }: { quizId: string; status: QuizSt
       return;
     }
     toast.success("Quiz deleted");
-    router.push("/quizzes");
+    router.replace("/quizzes"); // Back must not return to the deleted quiz
   }
 
   return (

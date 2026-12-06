@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { getParticipant } from "@/server/auth/participant";
+import { allowOpen } from "@/server/redis/rate-limit";
 import { submitAnswer } from "@/server/services/answer-service";
 
 export const dynamic = "force-dynamic";
@@ -11,6 +12,8 @@ const STATUS = { closed: 409, duplicate: 409, invalid: 400, error: 500 } as cons
 export async function POST(request: NextRequest) {
   const me = await getParticipant();
   if (!me || me.status !== "active") return NextResponse.json({ ok: false, error: "Not signed in to a quiz." }, { status: 401 });
+
+  if (!(await allowOpen("answer", me.id, 30, 10))) return NextResponse.json({ ok: false, error: "Slow down." }, { status: 429 });
 
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ ok: false, error: "Invalid request." }, { status: 400 });

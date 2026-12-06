@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "d7d5045f-afca-427b-9500-3e044d87eb97",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "D:\\Quizzzz\\.archify\\sequence-join-quizzzz-20261204-181712\\candidate.json",
+  "output": "D:\\Quizzzz\\.archify\\sequence-join-quizzzz-20261204-181712\\quizzzz-join-sequence.html",
+  "specification": {
+    "sha256": "f3589890cb5e66ce061c40fdfafc4d7dea12bf061a37700453054d3fb9a6421f",
+    "bytes": 4675
+  },
+  "artifact": {
+    "sha256": "e954e7a0694ee0cc0ac769ab5312de132d7fb79a9c27c45a03d27d7fa8bf1be2",
+    "bytes": 837535
+  }
+}

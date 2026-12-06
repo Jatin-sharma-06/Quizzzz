@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "76f166b7-ed37-47ab-bb07-6ebdfaf4b543",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "D:\\Quizzzz\\.archify\\architecture-quizzzz-20261204-181712\\candidate.json",
+  "output": "D:\\Quizzzz\\.archify\\architecture-quizzzz-20261204-181712\\quizzzz-architecture.html",
+  "specification": {
+    "sha256": "1399980758d8fa7c2d4eb0f2a7a2ee5378e69297321f20bf097ac32f6db79ed8",
+    "bytes": 4952
+  },
+  "artifact": {
+    "sha256": "188fbe8cee535cb4777707f5badcc5e39aa8c234d351c8df95d63327b9c6e4af",
+    "bytes": 853248
+  }
+}

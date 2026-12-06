@@ -42,7 +42,7 @@ export function QuizForm({ quizId, defaults = QUIZ_DEFAULTS }: { quizId?: string
       const res = await createQuizAction(values);
       if (!res.ok) return toast.error(res.error);
       toast.success("Quiz created. Now add questions.");
-      router.push(`/quizzes/${res.data.id}`);
+      router.replace(`/quizzes/${res.data.id}`); // Back must not return to the empty "new quiz" form (would create duplicates)
     }
   }
 

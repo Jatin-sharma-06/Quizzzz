@@ -6,6 +6,7 @@ import { redis } from "@/server/redis/client";
 import { identityKey } from "@/server/auth/participant";
 import { JOIN_CODE_ALPHABET, JOIN_CODE_LENGTH } from "@/lib/validation/session";
 import { parseSettings } from "@/lib/validation/quiz";
+import { SESSION_MAX_AGE_HOURS } from "@/lib/types/live";
 
 type Result<T> = { ok: true; data: T } | { ok: false; error: string };
 const fail = (error: string): { ok: false; error: string } => ({ ok: false, error });
@@ -106,8 +107,14 @@ export async function listParticipants(sessionId: string): Promise<{ id: string;
 /** Confirms the caller hosts the session (RLS) before any service-role write. */
 export async function assertHost(sessionId: string): Promise<boolean> {
   const supabase = await createSupabaseServerClient();
-  const { data } = await supabase.from("quiz_sessions").select("id").eq("id", sessionId).maybeSingle();
-  return !!data;
+  const [{ data }, { data: auth }] = await Promise.all([
+    supabase.from("quiz_sessions").select("id").eq("id", sessionId).maybeSingle(),
+    supabase.auth.getUser(),
+  ]);
+  if (!data || !auth.user) return false;
+  // A suspended account must lose control of its live sessions too (RLS alone only checks ownership).
+  const { data: me } = await supabase.from("profiles").select("status").eq("id", auth.user.id).maybeSingle();
+  return me?.status === "active";
 }
 
 export async function cancelSession(sessionId: string): Promise<Result<null>> {
@@ -145,6 +152,7 @@ export async function findJoinableSession(code: string): Promise<{ id: string } 
     .select("id")
     .eq("join_code", code)
     .eq("status", "WAITING")
+    .gt("created_at", new Date(Date.now() - SESSION_MAX_AGE_HOURS * 3600_000).toISOString()) // a stale lobby is not joinable even before the hourly job ends it
     .maybeSingle();
   return data ?? null;
 }

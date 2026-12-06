@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { createSupabaseBrowserClient } from "@/server/db/supabase-browser";
 import { publicEnv } from "@/lib/env";
+import { safeNext } from "@/lib/safe-redirect";
 import {
   forgotSchema,
   loginSchema,
@@ -43,10 +44,6 @@ function Submit({ busy, children }: { busy: boolean; children: React.ReactNode }
   );
 }
 
-/** Only allow same-site relative redirects after login (prevents open redirects). */
-function safeNext(next: string | null) {
-  return next && next.startsWith("/") && !next.startsWith("//") ? next : "/dashboard";
-}
 
 function useZodForm<T extends Record<string, unknown>>(schema: ZodType<T>) {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -145,6 +142,9 @@ export function ForgotForm() {
         <Input type="email" autoComplete="email" {...register("email")} />
       </Field>
       <Submit busy={formState.isSubmitting}>Send reset link</Submit>
+      <p className="text-center text-sm text-muted-foreground">
+        <Link href="/login" className="font-medium text-foreground">Back to sign in</Link>
+      </p>
     </form>
   );
 }
@@ -167,6 +167,9 @@ export function ResetForm() {
         <Input type="password" autoComplete="new-password" {...register("password")} />
       </Field>
       <Submit busy={formState.isSubmitting}>Update password</Submit>
+      <p className="text-center text-sm text-muted-foreground">
+        Link expired? <Link href="/forgot-password" className="font-medium text-foreground">Request a new one</Link>
+      </p>
     </form>
   );
 }

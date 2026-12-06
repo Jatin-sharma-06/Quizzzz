@@ -28,6 +28,9 @@ export type MyStanding = { rank: number; score: number; correct: number; players
 export type FinalRow = Leader & { incorrect: number; unanswered: number; totalTimeMs: number };
 export type FinalResults = { rows: FinalRow[]; players: number; me: FinalRow | null };
 
+/** A session still open this long after it was created is ended automatically (cancelled if unstarted, completed if running). */
+export const SESSION_MAX_AGE_HOURS = 24;
+
 /** Times are epoch ms from the SERVER clock. Clients use serverNow only to correct their countdown offset. */
 export type QuestionPhase = {
   question: PublicQuestion;

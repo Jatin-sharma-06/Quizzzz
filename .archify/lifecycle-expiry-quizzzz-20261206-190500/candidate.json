@@ -1,0 +1,54 @@
+{
+  "schema_version": 3,
+  "diagram_type": "lifecycle",
+  "meta": {
+    "title": "Quizzzz session lifecycle with 24-hour auto-end",
+    "quality_profile": "showcase",
+    "output": ".archify/lifecycle-expiry-quizzzz-20261206-190500/quizzzz-session-lifecycle.html"
+  },
+  "mainPath": ["waiting", "live", "completed"],
+  "states": [
+    { "id": "waiting", "type": "start", "label": "WAITING", "sublabel": "lobby open, players join", "tag": "created here" },
+    { "id": "live", "type": "active", "label": "LIVE", "sublabel": "questions running", "tag": "key in Redis" },
+    { "id": "completed", "type": "success", "label": "COMPLETED", "sublabel": "final ranks computed", "tag": "terminal" },
+    { "id": "paused", "type": "waiting", "label": "PAUSED", "sublabel": "timer frozen", "tag": "host" },
+    { "id": "cancelled", "type": "failure", "label": "CANCELLED", "sublabel": "never started", "tag": "terminal" }
+  ],
+  "transitions": [
+    { "id": "waiting-live", "from": "waiting", "to": "live", "label": "host starts", "note": "needs at least one player" },
+    { "id": "live-completed", "from": "live", "to": "completed", "label": "host ends", "variant": "emphasis" },
+    { "id": "live-paused", "from": "live", "to": "paused", "label": "pause" },
+    { "id": "paused-live", "from": "paused", "to": "live", "label": "resume" },
+    { "id": "paused-completed", "from": "paused", "to": "completed", "label": "host ends" },
+    { "id": "waiting-cancelled", "from": "waiting", "to": "cancelled", "label": "host cancels" },
+    { "id": "waiting-expired", "from": "waiting", "to": "cancelled", "label": "open over 24h", "variant": "security", "note": "auto-cancel" },
+    { "id": "live-expired", "from": "live", "to": "completed", "label": "open over 24h", "variant": "security", "note": "auto-end with results" },
+    { "id": "paused-expired", "from": "paused", "to": "completed", "label": "open over 24h", "variant": "security", "note": "auto-end with results" }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "24-hour auto-end",
+      "items": [
+        "Hourly QStash schedule calls /api/internal/expire-sessions (signature checked)",
+        "expire_stale_sessions: unstarted becomes CANCELLED, running becomes COMPLETED with final results",
+        "Also checked when the host opens the session page, and a stale lobby cannot be joined"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Side effects",
+      "items": [
+        "Answer key removed from Redis, players told session_ended or session_cancelled",
+        "Logged as auto_expired in session_events"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Planned next step",
+      "items": [
+        "Email notifications, for example telling the host when a session was auto-ended"
+      ]
+    }
+  ]
+}
