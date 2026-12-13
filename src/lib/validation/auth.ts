@@ -8,14 +8,18 @@ export const passwordSchema = z
   .regex(/[A-Za-z]/, "Include a letter")
   .regex(/\d/, "Include a number");
 
+export const displayNameProfileSchema = z.string().trim().min(2, "At least 2 characters").max(40, "At most 40 characters");
+
 export const loginSchema = z.object({ email: emailSchema, password: z.string().min(1, "Password required") });
 export const signupSchema = z.object({
-  displayName: z.string().trim().min(2, "At least 2 characters").max(40),
+  displayName: displayNameProfileSchema,
   email: emailSchema,
   password: passwordSchema,
 });
+export const profileSchema = z.object({ displayName: displayNameProfileSchema });
 export const forgotSchema = z.object({ email: emailSchema });
 export const resetSchema = z.object({ password: passwordSchema });
 
 export type LoginInput = z.infer<typeof loginSchema>;
 export type SignupInput = z.infer<typeof signupSchema>;
+export type ProfileInput = z.infer<typeof profileSchema>;

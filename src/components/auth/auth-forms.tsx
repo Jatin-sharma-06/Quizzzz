@@ -50,6 +50,9 @@ function useZodForm<T extends Record<string, unknown>>(schema: ZodType<T>) {
   return useForm<T>({ resolver: zodResolver(schema as any) });
 }
 
+const isNetworkAuthError = (err: { status?: number; name?: string; message?: string }) =>
+  err.status === 0 || err.name === "AuthRetryableFetchError" || /fetch|network/i.test(err.message ?? "");
+
 export function LoginForm() {
   const router = useRouter();
   const params = useSearchParams();
@@ -57,10 +60,20 @@ export function LoginForm() {
   const { register, handleSubmit, formState } = form;
 
   async function onSubmit(values: LoginInput) {
-    const { error } = await createSupabaseBrowserClient().auth.signInWithPassword(values);
-    if (error) return toast.error("Invalid email or password, or email not verified.");
-    router.replace(safeNext(params.get("next")));
-    router.refresh();
+    try {
+      const { error } = await createSupabaseBrowserClient().auth.signInWithPassword(values);
+      if (error) {
+        return toast.error(
+          isNetworkAuthError(error)
+            ? "Could not reach the authentication server. Check your internet connection or Supabase project status."
+            : "Invalid email or password, or email not verified.",
+        );
+      }
+      router.replace(safeNext(params.get("next")));
+      router.refresh();
+    } catch {
+      toast.error("Could not reach the authentication server. Check your internet connection or Supabase project status.");
+    }
   }
 
   return (
@@ -86,23 +99,29 @@ export function SignupForm() {
   const { register, handleSubmit, formState } = form;
 
   async function onSubmit(values: SignupInput) {
-    const { error } = await createSupabaseBrowserClient().auth.signUp({
-      email: values.email,
-      password: values.password,
-      options: {
-        data: { display_name: values.displayName },
-        emailRedirectTo: `${publicEnv.NEXT_PUBLIC_APP_URL}/auth/callback`,
-      },
-    });
-    if (error) {
-      console.error("Signup failed:", error.status, error.code, error.message);
-      if (error.code === "over_email_send_rate_limit" || error.status === 429)
-        return toast.error("Too many emails sent recently. Wait a while, or ask the admin to adjust email settings.");
-      if (error.code === "weak_password") return toast.error("That password is too weak. Try a longer one.");
-      return toast.error("Could not create the account. Try a different email.");
+    try {
+      const { error } = await createSupabaseBrowserClient().auth.signUp({
+        email: values.email,
+        password: values.password,
+        options: {
+          data: { display_name: values.displayName },
+          emailRedirectTo: `${publicEnv.NEXT_PUBLIC_APP_URL}/auth/callback`,
+        },
+      });
+      if (error) {
+        console.error("Signup failed:", error.status, error.code, error.message);
+        if (isNetworkAuthError(error))
+          return toast.error("Could not reach the authentication server. Check your internet connection or Supabase project status.");
+        if (error.code === "over_email_send_rate_limit" || error.status === 429)
+          return toast.error("Too many emails sent recently. Wait a while, or ask the admin to adjust email settings.");
+        if (error.code === "weak_password") return toast.error("That password is too weak. Try a longer one.");
+        return toast.error("Could not create the account. Try a different email.");
+      }
+      toast.success("Check your inbox to verify your email.");
+      router.replace("/login");
+    } catch {
+      toast.error("Could not reach the authentication server. Check your internet connection or Supabase project status.");
     }
-    toast.success("Check your inbox to verify your email.");
-    router.replace("/login");
   }
 
   return (
@@ -129,11 +148,18 @@ export function ForgotForm() {
   const { register, handleSubmit, formState } = form;
 
   async function onSubmit({ email }: { email: string }) {
-    await createSupabaseBrowserClient().auth.resetPasswordForEmail(email, {
-      redirectTo: `${publicEnv.NEXT_PUBLIC_APP_URL}/auth/callback?next=/reset-password`,
-    });
-    // Same message either way: do not reveal whether the email exists.
-    toast.success("If that email is registered, a reset link is on its way.");
+    try {
+      const { error } = await createSupabaseBrowserClient().auth.resetPasswordForEmail(email, {
+        redirectTo: `${publicEnv.NEXT_PUBLIC_APP_URL}/auth/callback?next=/reset-password`,
+      });
+      if (error && isNetworkAuthError(error)) {
+        return toast.error("Could not reach the authentication server. Check your internet connection or Supabase project status.");
+      }
+      // Same message either way: do not reveal whether the email exists.
+      toast.success("If that email is registered, a reset link is on its way.");
+    } catch {
+      toast.error("Could not reach the authentication server. Check your internet connection or Supabase project status.");
+    }
   }
 
   return (
@@ -155,10 +181,20 @@ export function ResetForm() {
   const { register, handleSubmit, formState } = form;
 
   async function onSubmit({ password }: { password: string }) {
-    const { error } = await createSupabaseBrowserClient().auth.updateUser({ password });
-    if (error) return toast.error("Reset link expired. Request a new one.");
-    toast.success("Password updated.");
-    router.replace("/dashboard");
+    try {
+      const { error } = await createSupabaseBrowserClient().auth.updateUser({ password });
+      if (error) {
+        return toast.error(
+          isNetworkAuthError(error)
+            ? "Could not reach the authentication server. Check your internet connection or Supabase project status."
+            : "Reset link expired. Request a new one.",
+        );
+      }
+      toast.success("Password updated.");
+      router.replace("/dashboard");
+    } catch {
+      toast.error("Could not reach the authentication server. Check your internet connection or Supabase project status.");
+    }
   }
 
   return (

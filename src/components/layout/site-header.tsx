@@ -1,16 +1,19 @@
 import Link from "next/link";
-import { LogOut, Menu, Zap } from "lucide-react";
+import { LogOut, Menu, User, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { signOut } from "@/app/auth/actions";
 import { LeaveQuizButton } from "@/components/session/leave-quiz-button";
+import { getCurrentProfile } from "@/server/auth/session";
 import { ThemeToggle } from "./theme-toggle";
 
 const HOST_HREF = "/quizzes?status=published";
 const HOST_LOGIN_HREF = "/login?next=%2Fquizzes";
 
 /** variant "player": slim header for people playing a quiz (no host buttons, just a way out). */
-export function SiteHeader({ signedIn, variant = "default" }: { signedIn: boolean; variant?: "default" | "player" }) {
+export async function SiteHeader({ signedIn, variant = "default" }: { signedIn: boolean; variant?: "default" | "player" }) {
   const menuItem = "flex h-10 w-full items-center gap-2 rounded-full px-3 text-sm font-medium hover:bg-muted";
+  const profile = signedIn && variant !== "player" ? await getCurrentProfile() : null;
+  const userLabel = profile?.displayName || profile?.email || "Profile";
   return (
     <header className="sticky top-0 z-40 bg-background/80 px-3 py-2 backdrop-blur">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2 rounded-full border border-border/60 bg-card py-0 pl-4 pr-2 shadow-card">
@@ -40,6 +43,12 @@ export function SiteHeader({ signedIn, variant = "default" }: { signedIn: boolea
                 <Button asChild size="sm" className="hidden sm:inline-flex">
                   <Link href="/dashboard">Dashboard</Link>
                 </Button>
+                <Button asChild variant="outline" size="sm" className="hidden md:inline-flex" title={profile?.email || "Profile"}>
+                  <Link href="/profile">
+                    <User className="size-4" />
+                    <span className="max-w-36 truncate">{userLabel}</span>
+                  </Link>
+                </Button>
                 <form action={signOut} className="hidden sm:block">
                   <Button type="submit" variant="ghost" size="sm">
                     <LogOut className="size-4" />
@@ -67,6 +76,10 @@ export function SiteHeader({ signedIn, variant = "default" }: { signedIn: boolea
                 </Link>
                 {signedIn ? (
                   <>
+                    <Link href="/profile" className={menuItem}>
+                      <User className="size-4 shrink-0" />
+                      <span className="truncate">{userLabel}</span>
+                    </Link>
                     <Link href="/dashboard" className={menuItem}>
                       Dashboard
                     </Link>

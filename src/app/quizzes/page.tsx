@@ -1,11 +1,12 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { SiteHeader } from "@/components/layout/site-header";
+import { SuspendedBanner } from "@/components/layout/suspended-banner";
 import { BackLink } from "@/components/layout/back-link";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { HostLiveButton } from "@/components/quiz/host-live-button";
-import { requireUser } from "@/server/auth/session";
+import { isSuspended, requireUser } from "@/server/auth/session";
 import { listQuizzes } from "@/server/services/quiz-service";
 import { cn } from "@/lib/utils";
 
@@ -21,13 +22,14 @@ export default async function QuizzesPage({ searchParams }: { searchParams: Prom
   const user = await requireUser();
   const { status } = await searchParams;
   const filter = status === "published" || status === "draft" ? status : "all";
-  const all = await listQuizzes(user.id);
+  const [all, suspended] = await Promise.all([listQuizzes(user.id), isSuspended(user.id)]);
   const quizzes = filter === "all" ? all : all.filter((q) => q.status === filter);
   return (
     <>
       <SiteHeader signedIn />
       <main className="mx-auto max-w-6xl px-4 py-10">
         <BackLink href="/dashboard">Dashboard</BackLink>
+        {suspended && <SuspendedBanner className="mt-4" />}
         <div className="mt-3 flex items-center justify-between gap-4">
           <h1 className="text-3xl font-bold tracking-tight">{filter === "published" ? "Choose a quiz to host" : "My quizzes"}</h1>
           <Button asChild>

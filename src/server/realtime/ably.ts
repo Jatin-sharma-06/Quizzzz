@@ -8,7 +8,6 @@ import { serverEnv } from "@/server/env";
  */
 
 export const publicChannel = (sessionId: string) => `quiz:${sessionId}:public`;
-export const hostChannel = (sessionId: string) => `quiz:${sessionId}:host`;
 
 let http: ReturnType<typeof createHttpClient> | undefined;
 function client() {
@@ -27,11 +26,11 @@ export async function publish(channel: string, event: string, data: unknown): Pr
 
 export type Role = "host" | "participant";
 
-/** Scoped, short-lived token request. Participants: subscribe + presence only. Host: subscribe on both. */
+/** Scoped, short-lived token request. Subscribe + presence only (no client publishing). */
 export async function createTokenRequest(role: Role, sessionId: string, clientId: string) {
   const capability: Record<string, string[]> =
     role === "host"
-      ? { [publicChannel(sessionId)]: ["subscribe", "presence"], [hostChannel(sessionId)]: ["subscribe"] }
+      ? { [publicChannel(sessionId)]: ["subscribe", "presence"] }
       : { [publicChannel(sessionId)]: ["subscribe", "presence"] };
   return client().auth.createTokenRequest({ clientId, capability: JSON.stringify(capability), ttl: 60 * 60 * 1000 });
 }

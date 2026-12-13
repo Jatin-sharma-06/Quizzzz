@@ -81,6 +81,12 @@ Rules:
 
 Now click **Deploy**.
 
+After the first deploy (once `NEXT_PUBLIC_APP_URL` is set to your `https://...` URL in `.env.local` or passed inline), run the one-time setup to register the hourly QStash job that auto-ends sessions open longer than 24 hours:
+
+```
+npm run schedule:expiry
+```
+
 ---
 
 ## 4. Tell Supabase about the production URL

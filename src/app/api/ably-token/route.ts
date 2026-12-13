@@ -16,21 +16,26 @@ export async function GET(request: NextRequest) {
   const sessionId = uuidSchema.safeParse(request.nextUrl.searchParams.get("sessionId"));
   if (!sessionId.success) return NextResponse.json({ error: "Invalid session" }, { status: 400 });
 
-  const participant = await getParticipant();
-  if (participant && !(await allowOpen("ably-token", participant.id, 10, 60))) return NextResponse.json({ error: "Slow down" }, { status: 429 });
-  if (participant && participant.sessionId === sessionId.data && participant.status === "active") {
-    const token = await createTokenRequest("participant", sessionId.data, `p:${participant.id}`);
-    return NextResponse.json(token, { headers: { "Cache-Control": "no-store" } });
-  }
-
-  const user = await getCurrentUser();
-  if (user) {
-    const supabase = await createSupabaseServerClient();
-    const { data } = await supabase.from("quiz_sessions").select("id").eq("id", sessionId.data).maybeSingle(); // RLS: host/admin only
-    if (data) {
-      const token = await createTokenRequest("host", sessionId.data, `h:${user.id}`);
+  try {
+    const participant = await getParticipant();
+    if (participant && !(await allowOpen("ably-token", participant.id, 10, 60))) return NextResponse.json({ error: "Slow down" }, { status: 429 });
+    if (participant && participant.sessionId === sessionId.data && participant.status === "active") {
+      const token = await createTokenRequest("participant", sessionId.data, `p:${participant.id}`);
       return NextResponse.json(token, { headers: { "Cache-Control": "no-store" } });
     }
+
+    const user = await getCurrentUser();
+    if (user) {
+      const supabase = await createSupabaseServerClient();
+      const { data } = await supabase.from("quiz_sessions").select("id").eq("id", sessionId.data).maybeSingle(); // RLS: host/admin only
+      if (data) {
+        const token = await createTokenRequest("host", sessionId.data, `h:${user.id}`);
+        return NextResponse.json(token, { headers: { "Cache-Control": "no-store" } });
+      }
+    }
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+  } catch (err) {
+    console.error("[ably-token] failed", err);
+    return NextResponse.json({ error: "Realtime unavailable" }, { status: 500 });
   }
-  return NextResponse.json({ error: "Forbidden" }, { status: 403 });
 }
