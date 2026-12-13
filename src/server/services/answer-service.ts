@@ -19,7 +19,7 @@ export async function submitAnswer(me: ParticipantIdentity, questionId: string, 
   const cur = await loadCurrent(me.sessionId);
   if (!cur || cur.questionId !== questionId) return { ok: false, code: "closed", error: "This question is no longer open." };
   if (cur.paused) return { ok: false, code: "closed", error: "The quiz is paused." };
-  if (now > cur.deadline + ANSWER_GRACE_MS) return { ok: false, code: "closed", error: "Time's up." };
+  if (now >= cur.deadline + ANSWER_GRACE_MS) return { ok: false, code: "closed", error: "Time's up." };
   if (!cur.optionIds.includes(optionId)) return { ok: false, code: "invalid", error: "Invalid option." };
 
   const r = redis();

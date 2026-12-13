@@ -45,6 +45,7 @@ export function HostLive({ sessionId, paused, phase, offset, playerCount, onPhas
 
   // Answer counter: polled every 2s while the question is open (cheap Redis read).
   useEffect(() => {
+    setAnswered(0);
     if (reveal) return;
     let stop = false;
     const tick = async () => {
@@ -80,17 +81,21 @@ export function HostLive({ sessionId, paused, phase, offset, playerCount, onPhas
     const last = isLast;
     const started = Date.now();
     const tick = setInterval(() => setNextIn(Math.max(0, Math.ceil((REVEAL_MS - (Date.now() - started)) / 1000))), 250);
+    let cancelled = false;
     const t = setTimeout(async () => {
+      if (cancelled) return;
       if (last) {
         const res = await endSessionAction(sessionId);
+        if (cancelled) return;
         if (res.ok) onEnd();
-        else toast.error(res.error);
+        else if (res.error !== "The quiz is not running.") toast.error(res.error);
         return;
       }
       const res = await nextQuestionAction(sessionId, idx);
-      if (res.ok) onPhase(res.data);
+      if (!cancelled && res.ok) onPhase(res.data);
     }, REVEAL_MS);
     return () => {
+      cancelled = true;
       clearInterval(tick);
       clearTimeout(t);
     };
@@ -152,19 +157,32 @@ export function HostLive({ sessionId, paused, phase, offset, playerCount, onPhas
           </span>
           <span className="text-muted-foreground">{paused ? "Paused" : reveal ? "Question closed" : left <= 0 ? "Closing…" : "Question open"}</span>
         </div>
+        {reveal?.explanation && (
+          <div className="rounded-xl border border-border bg-muted/50 p-4 text-sm">
+            <p className="font-semibold">Explanation</p>
+            <p className="mt-1 whitespace-pre-line text-muted-foreground">{reveal.explanation}</p>
+          </div>
+        )}
       </Card>
 
       {reveal && (
         <Card className="space-y-3 p-6">
           <h2 className="text-lg font-semibold">Leaderboard</h2>
-          <Leaderboard rows={reveal.leaders} />
-          {reveal.players > reveal.leaders.length && <p className="text-center text-xs text-muted-foreground">Top {reveal.leaders.length} of {reveal.players} players</p>}
+          {reveal.leaders.length > 0 ? (
+            <>
+              <Leaderboard rows={reveal.leaders} />
+              {reveal.players > reveal.leaders.length && <p className="text-center text-xs text-muted-foreground">Top {reveal.leaders.length} of {reveal.players} players</p>}
+            </>
+          ) : (
+            <p className="text-sm text-muted-foreground">Leaderboard is set to end-only for this quiz.</p>
+          )}
         </Card>
       )}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <ConfirmButton
           variant="outline"
+          disabled={busy}
           confirmLabel="End quiz"
           title="End the quiz now?"
           description="Scores so far become the final results. Remaining questions will not be asked."

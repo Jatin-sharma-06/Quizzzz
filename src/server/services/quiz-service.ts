@@ -1,6 +1,7 @@
 import "server-only";
 import { createSupabaseServerClient } from "@/server/db/supabase-server";
 import type { QuizInput, QuestionInput } from "@/lib/validation/quiz";
+import { parseSettings } from "@/lib/validation/quiz";
 import type { EditableQuiz, QuizSummary, QuizStatus } from "@/lib/types/quiz";
 
 /** Ownership is enforced by Postgres RLS (user-scoped client). Services map DB errors to safe messages. */
@@ -149,4 +150,53 @@ export async function reorderQuestions(quizId: string, ids: string[]): Promise<R
   const { error } = await supabase.rpc("reorder_questions", { p_quiz_id: quizId, p_ids: ids });
   if (error) return fail(friendly(error));
   return { ok: true, data: null };
+}
+
+/** Creates an unlocked draft copy of a quiz and all its questions. */
+export async function duplicateQuiz(userId: string, quizId: string): Promise<Result<{ id: string }>> {
+  const src = await getQuizForEdit(quizId);
+  if (!src) return fail("Quiz not found.");
+
+  const suffix = " (Copy)";
+  const title = src.title.length + suffix.length <= 120 ? src.title + suffix : src.title.slice(0, 120 - suffix.length).trimEnd() + suffix;
+
+  const supabase = await createSupabaseServerClient();
+  const { data: created, error } = await supabase
+    .from("quizzes")
+    .insert({
+      creator_id: userId,
+      title,
+      description: src.description,
+      category: src.category,
+      difficulty: src.difficulty,
+      instructions: src.instructions,
+      visibility: src.visibility,
+      status: "draft",
+      settings: parseSettings(src.settings),
+    })
+    .select("id")
+    .single();
+  if (error || !created) return fail(friendly(error));
+
+  for (const q of src.questions) {
+    const correctIndex = Math.max(
+      0,
+      q.options.findIndex((o) => o.id === q.correctOptionId),
+    );
+    const { error: qErr } = await supabase.rpc("upsert_question", {
+      p_quiz_id: created.id,
+      p_question_id: null,
+      p_text: q.question_text,
+      p_points: q.points,
+      p_time: q.time_limit_seconds,
+      p_explanation: q.explanation ?? "",
+      p_options: q.options.map((o) => o.option_text),
+      p_correct_index: correctIndex,
+    });
+    if (qErr) {
+      await supabase.from("quizzes").delete().eq("id", created.id);
+      return fail(friendly(qErr));
+    }
+  }
+  return { ok: true, data: { id: created.id } };
 }

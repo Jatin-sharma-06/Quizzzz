@@ -3,11 +3,11 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Eye, Play, Rocket, Undo2, Trash2 } from "lucide-react";
+import { Copy, Eye, Play, Rocket, Undo2, Trash2 } from "lucide-react";
 import { createSessionAction } from "@/app/sessions/actions";
 import { Button } from "@/components/ui/button";
 import { ConfirmButton } from "@/components/ui/confirm-button";
-import { deleteQuizAction, setStatusAction } from "@/app/quizzes/actions";
+import { deleteQuizAction, duplicateQuizAction, setStatusAction } from "@/app/quizzes/actions";
 import type { QuizStatus } from "@/lib/types/quiz";
 
 export function QuizActions({ quizId, status }: { quizId: string; status: QuizStatus }) {
@@ -26,6 +26,13 @@ export function QuizActions({ quizId, status }: { quizId: string; status: QuizSt
     router.push(`/sessions/${res.data.id}`);
   }
 
+  async function duplicate() {
+    const res = await duplicateQuizAction(quizId);
+    if (!res.ok) return toast.error(res.error);
+    toast.success("Quiz duplicated as a draft");
+    router.push(`/quizzes/${res.data.id}`);
+  }
+
   async function remove() {
     const res = await deleteQuizAction(quizId);
     if (!res.ok) {
@@ -42,6 +49,9 @@ export function QuizActions({ quizId, status }: { quizId: string; status: QuizSt
         <Link href={`/quizzes/${quizId}/preview`}>
           <Eye className="size-4" /> Preview
         </Link>
+      </Button>
+      <Button variant="outline" onClick={duplicate}>
+        <Copy className="size-4" /> Duplicate
       </Button>
       {status === "published" ? (
         <>

@@ -10,13 +10,26 @@ import type { MyStanding, QuestionPhase } from "@/lib/types/live";
 
 const COLORS = ["bg-rose-500/15 border-rose-500/40", "bg-sky-500/15 border-sky-500/40", "bg-amber-500/15 border-amber-500/40", "bg-emerald-500/15 border-emerald-500/40", "bg-violet-500/15 border-violet-500/40", "bg-pink-500/15 border-pink-500/40"];
 
-export function QuestionView({ phase, offset, initialOptionId }: { phase: QuestionPhase; offset: number; initialOptionId: string | null }) {
+export function QuestionView({
+  phase,
+  offset,
+  initialOptionId,
+  showLeaderboard = true,
+}: {
+  phase: QuestionPhase;
+  offset: number;
+  initialOptionId: string | null;
+  showLeaderboard?: boolean;
+}) {
   const q = phase.question;
   const reveal = phase.reveal;
   const paused = phase.pausedRemainingMs != null;
   const ticking = useCountdown(phase.deadline, offset);
   const left = paused ? Math.ceil((phase.pausedRemainingMs ?? 0) / 1000) : ticking;
   const [chosen, setChosen] = useState<string | null>(initialOptionId);
+  useEffect(() => {
+    if (initialOptionId) setChosen(initialOptionId);
+  }, [initialOptionId]);
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const over = left <= 0 || !!reveal;
@@ -26,14 +39,15 @@ export function QuestionView({ phase, offset, initialOptionId }: { phase: Questi
 
   // After the reveal: fetch my own rank (one Redis read server-side). Retries briefly if the snapshot is not ready.
   useEffect(() => {
-    if (!revealed) return;
+    if (!revealed || !showLeaderboard) return;
     let alive = true;
     (async () => {
       for (let i = 0; i < 4 && alive; i++) {
         try {
           const res = await fetch("/api/standing", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ questionId: q.id }) });
           if (res.ok) {
-            const body = (await res.json()) as { standing?: MyStanding };
+            const body = (await res.json()) as { standing?: MyStanding; hidden?: boolean };
+            if (body.hidden) return;
             if (body.standing && alive) return setStanding(body.standing);
           }
         } catch {
@@ -45,7 +59,7 @@ export function QuestionView({ phase, offset, initialOptionId }: { phase: Questi
     return () => {
       alive = false;
     };
-  }, [revealed, q.id]);
+  }, [revealed, showLeaderboard, q.id]);
 
   const total = reveal ? Object.values(reveal.counts).reduce((a, b) => a + b, 0) : 0;
 
@@ -137,14 +151,20 @@ export function QuestionView({ phase, offset, initialOptionId }: { phase: Questi
       <p role="status" className="min-h-5 text-center text-sm text-muted-foreground">
         {status}
       </p>
-      {reveal && (
+      {reveal?.explanation && (
+        <div className="rounded-xl bg-muted p-4 text-sm">
+          <p className="font-semibold">Explanation</p>
+          <p className="mt-1 whitespace-pre-line text-muted-foreground">{reveal.explanation}</p>
+        </div>
+      )}
+      {reveal && showLeaderboard && (standing || reveal.leaders.length > 0) && (
         <div className="space-y-3 border-t border-border pt-4">
           {standing && (
             <p className="text-center text-sm">
               You are <span className="font-bold">#{standing.rank}</span> of {standing.players} with <span className="font-bold">{standing.score}</span> points
             </p>
           )}
-          <Leaderboard rows={reveal.leaders.slice(0, 5)} />
+          {reveal.leaders.length > 0 && <Leaderboard rows={reveal.leaders.slice(0, 5)} />}
         </div>
       )}
     </Card>

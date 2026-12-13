@@ -6,6 +6,8 @@ export const keys = {
   answered: (sessionId: string, questionId: string, participantId: string) => `s:${sessionId}:a:${questionId}:${participantId}`,
   /** SET NX marker so a question's reveal is broadcast exactly once, however many closers fire. */
   closed: (sessionId: string, questionId: string) => `s:${sessionId}:closed:${questionId}`,
+  /** Cached per-option answer counts once a question is closed. */
+  revealCounts: (sessionId: string, questionId: string) => `s:${sessionId}:counts:${questionId}`,
   /** Number of answers received for a question. */
   count: (sessionId: string, questionId: string) => `s:${sessionId}:n:${questionId}`,
 };

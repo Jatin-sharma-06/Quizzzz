@@ -23,6 +23,8 @@ export function ParticipantLobby(props: {
   initialCount: number;
   initialPhase: QuestionPhase | null;
   initialMyOptionId: string | null;
+  showLeaderboard?: boolean;
+  showResults?: boolean;
 }) {
   const router = useRouter();
   const [count, setCount] = useState(props.initialCount);
@@ -54,7 +56,9 @@ export function ParticipantLobby(props: {
   const { connected } = useSessionChannel(
     props.sessionId,
     {
-      participant_joined: () => setCount((c) => c + 1),
+      participant_joined: (d: { id?: string }) => {
+        if (d?.id !== props.myId) setCount((c) => c + 1);
+      },
       participant_removed: (d: { participantId: string }) => {
         if (d.participantId === props.myId) router.replace("/join?removed=1");
         else setCount((c) => Math.max(0, c - 1));
@@ -114,9 +118,19 @@ export function ParticipantLobby(props: {
     );
   }
 
-  if (ended) return <FinalStanding myName={props.myName} />;
+  if (ended) return <FinalStanding myName={props.myName} showResults={props.showResults ?? true} />;
 
-  if (live) return <QuestionView key={live.phase.question.id} phase={live.phase} offset={live.offset} initialOptionId={live.myOptionId} />;
+  if (live) {
+    return (
+      <QuestionView
+        key={live.phase.question.id}
+        phase={live.phase}
+        offset={live.offset}
+        initialOptionId={live.myOptionId}
+        showLeaderboard={props.showLeaderboard ?? true}
+      />
+    );
+  }
 
   return (
     <Card className="space-y-6 p-8 text-center">

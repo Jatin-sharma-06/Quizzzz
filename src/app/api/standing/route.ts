@@ -4,6 +4,7 @@ import { getParticipant } from "@/server/auth/participant";
 import { createSupabaseAdminClient } from "@/server/db/supabase-server";
 import { allowOpen } from "@/server/redis/rate-limit";
 import { getFinalResults, getMyStanding } from "@/server/services/standings-service";
+import { parseSettings } from "@/lib/validation/quiz";
 
 export const dynamic = "force-dynamic";
 const body = z.object({ questionId: z.string().uuid().optional() });
@@ -20,10 +21,13 @@ export async function POST(req: Request) {
   if (!parsed.success) return NextResponse.json({ error: "Bad request" }, { status: 400 });
   const headers = { "Cache-Control": "no-store" };
 
-  const { data: s } = await createSupabaseAdminClient().from("quiz_sessions").select("status").eq("id", me.sessionId).maybeSingle();
+  const { data: s } = await createSupabaseAdminClient().from("quiz_sessions").select("status,settings").eq("id", me.sessionId).maybeSingle();
+  const settings = parseSettings(s?.settings);
   if (s?.status === "COMPLETED") {
+    if (!settings.showResults) return NextResponse.json({ hidden: true }, { headers });
     return NextResponse.json({ final: await getFinalResults(me.sessionId, { limit: 10, participantId: me.id }) }, { headers });
   }
+  if (settings.leaderboard === "end_only") return NextResponse.json({ hidden: true }, { headers });
   if (!parsed.data.questionId) return NextResponse.json({ error: "questionId required" }, { status: 400 });
   const standing = await getMyStanding(me.sessionId, me.id, parsed.data.questionId);
   if (!standing) return NextResponse.json({ error: "Standings not available yet" }, { status: 409, headers });

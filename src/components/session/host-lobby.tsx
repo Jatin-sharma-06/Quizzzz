@@ -37,9 +37,14 @@ export function HostLobby({ session, joinUrl, initialPhase }: { session: HostSes
   };
 
   const { connected, online } = useSessionChannel(session.id, {
+    question_started: (p: QuestionPhase) => {
+      setStatus("LIVE");
+      applyPhase(p);
+    },
     question_closed: (d: { reveal: Reveal }) => applyReveal(d.reveal),
     session_paused: (d: { remainingMs: number }) => applyPause(d.remainingMs),
     session_resumed: (p: QuestionPhase) => applyResume(p),
+    session_cancelled: () => setStatus("CANCELLED"),
     session_ended: () => setStatus("COMPLETED"),
     participant_joined: (d: { id: string; displayName: string }) =>
       setPeople((list) => (list.some((p) => p.id === d.id) ? list : [...list, { id: d.id, displayName: d.displayName, joinedAt: new Date().toISOString() }])),

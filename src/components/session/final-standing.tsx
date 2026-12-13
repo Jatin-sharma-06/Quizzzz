@@ -9,18 +9,21 @@ import { Leaderboard } from "./leaderboard";
 import type { FinalResults } from "@/lib/types/live";
 
 /** Player's end screen: own result + top 10. Retries a few times because final ranks are computed just after the quiz ends. */
-export function FinalStanding({ myName }: { myName: string }) {
+export function FinalStanding({ myName, showResults = true }: { myName: string; showResults?: boolean }) {
   const [data, setData] = useState<FinalResults | null>(null);
+  const [hidden, setHidden] = useState(!showResults);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
+    if (!showResults) return;
     let alive = true;
     (async () => {
       for (let i = 0; i < 5 && alive; i++) {
         try {
           const res = await fetch("/api/standing", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
           if (res.ok) {
-            const body = (await res.json()) as { final?: FinalResults };
+            const body = (await res.json()) as { final?: FinalResults; hidden?: boolean };
+            if (body.hidden) return alive && setHidden(true);
             if (body.final && (body.final.players > 0 || i === 4)) return alive && setData(body.final);
           }
         } catch {
@@ -33,7 +36,7 @@ export function FinalStanding({ myName }: { myName: string }) {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [showResults]);
 
   const me = data?.me;
   const inTop = !!me && !!data?.rows.some((r) => r.rank === me.rank && r.name === me.name);
@@ -42,7 +45,9 @@ export function FinalStanding({ myName }: { myName: string }) {
     <Card className="space-y-5 p-6 text-center sm:p-8">
       <PartyPopper className="mx-auto size-10 text-primary" />
       <h1 className="text-2xl font-bold">That&apos;s the end of the quiz!</h1>
-      {me ? (
+      {hidden ? (
+        <p className="text-sm text-muted-foreground">Thanks for playing, {myName}. The host has kept final results private.</p>
+      ) : me ? (
         <div className="rounded-xl bg-primary/10 p-4">
           <p className="text-sm text-muted-foreground">Your result, {myName}</p>
           <p className="text-4xl font-bold">

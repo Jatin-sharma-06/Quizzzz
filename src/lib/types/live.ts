@@ -17,7 +17,8 @@ export type Reveal = {
   correctOptionId: string;
   counts: Record<string, number>;
   points: number;
-  /** Top of the leaderboard after this question (top 10). */
+  explanation: string | null;
+  /** Top of the leaderboard after this question (top 10, empty when leaderboard mode is end_only). */
   leaders: Leader[];
   players: number;
 };

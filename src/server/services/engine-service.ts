@@ -7,6 +7,7 @@ import { scheduleQuestionClose } from "@/server/jobs/qstash";
 import { assertHost } from "./session-service";
 import { getBoard } from "./standings-service";
 import { ANSWER_GRACE_MS, type LiveState, type PublicQuestion, type QuestionPhase, type Reveal } from "@/lib/types/live";
+import { parseSettings } from "@/lib/validation/quiz";
 
 type Result<T> = { ok: true; data: T } | { ok: false; error: string };
 const fail = (error: string): { ok: false; error: string } => ({ ok: false, error });
@@ -26,6 +27,7 @@ export type CurrentQuestion = {
   optionIds: string[];
   points: number;
   timeLimitSeconds: number;
+  explanation: string | null;
   startedAt: number;
   deadline: number;
   paused: boolean;
@@ -39,6 +41,7 @@ type QuestionRow = {
   question_text: string;
   points: number;
   time_limit_seconds: number;
+  explanation: string | null;
   question_options: { id: string; option_text: string; option_order: number }[];
   question_answer_keys: { correct_option_id: string } | { correct_option_id: string }[] | null;
 };
@@ -46,7 +49,7 @@ type QuestionRow = {
 async function loadQuestions(quizId: string): Promise<QuestionRow[]> {
   const { data, error } = await createSupabaseAdminClient()
     .from("questions")
-    .select("id,question_text,points,time_limit_seconds,question_options(id,option_text,option_order),question_answer_keys(correct_option_id)")
+    .select("id,question_text,points,time_limit_seconds,explanation,question_options(id,option_text,option_order),question_answer_keys(correct_option_id)")
     .eq("quiz_id", quizId)
     .eq("is_active", true)
     .order("question_order", { ascending: true });
@@ -80,6 +83,7 @@ function toCurrent(q: QuestionRow, index: number, startedAt: number, deadline: n
     optionIds: q.question_options.map((o) => o.id),
     points: q.points,
     timeLimitSeconds: q.time_limit_seconds,
+    explanation: q.explanation ?? null,
     startedAt,
     deadline,
     paused,
@@ -107,23 +111,41 @@ export async function loadCurrent(sessionId: string): Promise<CurrentQuestion | 
   return cur;
 }
 
-/** Answers per option for the question. Only ever called for a CLOSED question. */
+/** Answers per option for the question (cached once closed). Only ever called for a CLOSED question. */
 async function computeReveal(sessionId: string, cur: CurrentQuestion): Promise<Reveal> {
-  const { data } = await createSupabaseAdminClient()
-    .from("participant_answers")
-    .select("selected_option_id")
-    .eq("session_id", sessionId)
-    .eq("question_id", cur.questionId);
-  const counts: Record<string, number> = Object.fromEntries(cur.optionIds.map((id) => [id, 0]));
-  for (const row of data ?? []) counts[row.selected_option_id] = (counts[row.selected_option_id] ?? 0) + 1;
-  const board = await getBoard(sessionId, cur.questionId); // snapshot, cached per question
-  return { questionId: cur.questionId, correctOptionId: cur.correctOptionId, counts, points: cur.points, leaders: board.top, players: board.players };
+  const admin = createSupabaseAdminClient();
+  const countsKey = keys.revealCounts(sessionId, cur.questionId);
+  let counts = await redis().get<Record<string, number> | string>(countsKey);
+  if (typeof counts === "string") counts = JSON.parse(counts) as Record<string, number>;
+  if (!counts) {
+    const { data } = await admin
+      .from("participant_answers")
+      .select("selected_option_id")
+      .eq("session_id", sessionId)
+      .eq("question_id", cur.questionId);
+    const fresh: Record<string, number> = Object.fromEntries(cur.optionIds.map((id) => [id, 0]));
+    for (const row of data ?? []) fresh[row.selected_option_id] = (fresh[row.selected_option_id] ?? 0) + 1;
+    counts = fresh;
+    await redis().set(countsKey, JSON.stringify(fresh), { ex: CURRENT_TTL_SECONDS });
+  }
+  const { data: sess } = await admin.from("quiz_sessions").select("settings").eq("id", sessionId).maybeSingle();
+  const endOnly = parseSettings(sess?.settings).leaderboard === "end_only";
+  const board = endOnly ? { top: [], players: 0 } : await getBoard(sessionId, cur.questionId); // snapshot, cached per question
+  return {
+    questionId: cur.questionId,
+    correctOptionId: cur.correctOptionId,
+    counts,
+    points: cur.points,
+    explanation: cur.explanation ?? null,
+    leaders: board.top,
+    players: board.players,
+  };
 }
 
 /** Reveals the result exactly once per question (SET NX) and broadcasts it. Safe to call from any closer. */
 async function finalizeClose(sessionId: string, cur: CurrentQuestion): Promise<Reveal> {
-  const reveal = await computeReveal(sessionId, cur);
   const first = await redis().set(keys.closed(sessionId, cur.questionId), 1, { nx: true, ex: CURRENT_TTL_SECONDS });
+  const reveal = await computeReveal(sessionId, cur);
   if (first) await publish(publicChannel(sessionId), "question_closed", { reveal });
   return reveal;
 }
@@ -149,10 +171,9 @@ export async function startQuestionAt(sessionId: string, quizId: string, index: 
   if (error) return fail("Could not start the question.");
 
   await saveCurrent(sessionId, toCurrent(q, index, startedAt, deadline));
-  await scheduleQuestionClose(sessionId, q.id, deadline);
 
   const phase: QuestionPhase = { question: toPublic(q, index, questions.length), startedAt, deadline, serverNow: Date.now(), pausedRemainingMs: null, reveal: null };
-  await publish(publicChannel(sessionId), "question_started", phase);
+  await Promise.all([scheduleQuestionClose(sessionId, q.id, deadline), publish(publicChannel(sessionId), "question_started", phase)]);
   return { ok: true, data: phase };
 }
 
@@ -273,15 +294,19 @@ export async function resumeSession(sessionId: string): Promise<Result<QuestionP
 
   await saveCurrent(sessionId, cur);
   if (!wasClosed) await scheduleQuestionClose(sessionId, cur.questionId, cur.deadline);
-  const phase = await buildPhase(s.quizId, cur, wasClosed ? await computeReveal(sessionId, cur) : null);
+  const reveal = wasClosed ? await finalizeClose(sessionId, cur) : null;
+  const phase = await buildPhase(s.quizId, cur, reveal);
+  if (!phase) return fail("Question not found.");
   await publish(publicChannel(sessionId), "session_resumed", phase);
   return { ok: true, data: phase };
 }
 
-async function buildPhase(quizId: string, cur: CurrentQuestion, reveal: Reveal | null, pausedRemainingMs: number | null = null): Promise<QuestionPhase> {
+async function buildPhase(quizId: string, cur: CurrentQuestion, reveal: Reveal | null, pausedRemainingMs: number | null = null): Promise<QuestionPhase | null> {
   const questions = await loadQuestions(quizId);
+  const q = questions[cur.index];
+  if (!q) return null;
   return {
-    question: toPublic(questions[cur.index], cur.index, questions.length),
+    question: toPublic(q, cur.index, questions.length),
     startedAt: cur.startedAt,
     deadline: cur.deadline,
     serverNow: Date.now(),

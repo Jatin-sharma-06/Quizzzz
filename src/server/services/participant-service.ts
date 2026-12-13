@@ -7,8 +7,12 @@ import { allow } from "@/server/redis/rate-limit";
 import { findJoinableSession } from "./session-service";
 import { normalizeName, type JoinInput } from "@/lib/validation/session";
 
-type Result<T> = { ok: true; data: T } | { ok: false; error: string };
-const fail = (error: string): { ok: false; error: string } => ({ ok: false, error });
+type Result<T> = { ok: true; data: T } | { ok: false; error: string; rateLimited?: boolean };
+const fail = (error: string, rateLimited = false): { ok: false; error: string; rateLimited?: boolean } => ({
+  ok: false,
+  error,
+  ...(rateLimited ? { rateLimited: true } : {}),
+});
 
 /**
  * Join flow. Rate limits: per-IP attempts (stops join-code guessing) and per-IP+code attempts.
@@ -18,8 +22,8 @@ export async function joinSession(
   input: JoinInput,
   ip: string,
 ): Promise<Result<{ token: string; participantId: string; code: string }>> {
-  if (!(await allow("join-ip", ip, 15, 60))) return fail("Too many attempts. Please wait a minute and try again.");
-  if (!(await allow("join-code", `${ip}:${input.code}`, 6, 60))) return fail("Too many attempts. Please wait a minute and try again.");
+  if (!(await allow("join-ip", ip, 15, 60))) return fail("Too many attempts. Please wait a minute and try again.", true);
+  if (!(await allow("join-code", `${ip}:${input.code}`, 6, 60))) return fail("Too many attempts. Please wait a minute and try again.", true);
 
   const session = await findJoinableSession(input.code);
   if (!session) return fail("We couldn't find an open quiz with that code. Check the code and try again.");

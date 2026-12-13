@@ -52,7 +52,7 @@ export async function getParticipant(): Promise<ParticipantIdentity | null> {
   const { data } = await createSupabaseAdminClient()
     .from("participants")
     .select("id,session_id,display_name,status")
-    .eq("participant_token_hash", hashToken(token))
+    .eq("participant_token_hash", hash)
     .maybeSingle();
   if (!data) return null;
   const identity: ParticipantIdentity = { id: data.id, sessionId: data.session_id, displayName: data.display_name, status: data.status };

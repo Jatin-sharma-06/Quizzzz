@@ -88,3 +88,13 @@ export async function reorderQuestionsAction(quizId: unknown, ids: unknown): Pro
   if (res.ok) revalidatePath(`/quizzes/${qz.data}`);
   return res;
 }
+
+export async function duplicateQuizAction(quizId: unknown): Promise<Res<{ id: string }>> {
+  const user = await authed();
+  if (!user) return bad("Please sign in.");
+  const id = uuidSchema.safeParse(quizId);
+  if (!id.success) return bad("Invalid quiz.");
+  const res = await quizzes.duplicateQuiz(user.id, id.data);
+  if (res.ok) revalidatePath("/quizzes");
+  return res;
+}

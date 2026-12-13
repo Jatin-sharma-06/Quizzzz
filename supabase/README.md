@@ -2,7 +2,7 @@
 
 ## Apply migrations (pick one)
 
-**A. Dashboard (no tools):** SQL Editor -> New query -> paste and run each file in `migrations/` in filename order (1, 2, 3).
+**A. Dashboard (no tools):** SQL Editor -> New query -> paste and run each file in `migrations/` in filename order (all 8 files).
 
 **B. CLI:**
 ```

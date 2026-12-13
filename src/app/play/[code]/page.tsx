@@ -4,6 +4,8 @@ import { ParticipantLobby } from "@/components/session/participant-lobby";
 import { getParticipant } from "@/server/auth/participant";
 import { createSupabaseAdminClient } from "@/server/db/supabase-server";
 import { getLiveState } from "@/server/services/engine-service";
+import { expireStaleSessions } from "@/server/services/expiry-service";
+import { parseSettings } from "@/lib/validation/quiz";
 import { joinCodeSchema } from "@/lib/validation/session";
 
 export const metadata = { title: "Playing - Quizzzz" };
@@ -17,15 +19,20 @@ export default async function PlayPage({ params }: { params: Promise<{ code: str
   if (me.status === "removed") redirect("/join?removed=1");
   if (me.status !== "active") redirect("/join");
 
-  const { data: session } = await createSupabaseAdminClient()
+  const admin = createSupabaseAdminClient();
+  let { data: session } = await admin
     .from("quiz_sessions")
-    .select("id,join_code,status,participant_count,quizzes(title,instructions)")
+    .select("id,join_code,status,participant_count,settings,quizzes(title,instructions)")
     .eq("id", me.sessionId)
     .maybeSingle();
   // The cookie must belong to THIS code's session.
   if (!session || session.join_code !== parsed.data) redirect(`/join?code=${parsed.data}`);
+  if (["CREATED", "WAITING", "LIVE", "PAUSED"].includes(session.status) && (await expireStaleSessions({ sessionId: session.id })).length) {
+    session = (await admin.from("quiz_sessions").select("id,join_code,status,participant_count,settings,quizzes(title,instructions)").eq("id", me.sessionId).maybeSingle()).data ?? session;
+  }
   const live = await getLiveState(session.id, me.id);
   const quiz = session.quizzes as unknown as { title: string; instructions: string } | null;
+  const settings = parseSettings(session.settings);
 
   return (
     <>
@@ -41,6 +48,8 @@ export default async function PlayPage({ params }: { params: Promise<{ code: str
           initialPhase={live.phase}
           initialMyOptionId={live.myOptionId}
           initialCount={session.participant_count}
+          showLeaderboard={settings.leaderboard !== "end_only"}
+          showResults={settings.showResults}
         />
       </main>
     </>

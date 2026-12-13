@@ -14,7 +14,7 @@ export async function POST(request: NextRequest) {
   const parsed = joinInputSchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return NextResponse.json({ ok: false, error: parsed.error.issues[0]?.message ?? "Invalid input." }, { status: 400 });
   const res = await joinSession(parsed.data, clientIp(request.headers));
-  if (!res.ok) return NextResponse.json(res, { status: res.error.startsWith("Too many") ? 429 : 400 });
+  if (!res.ok) return NextResponse.json({ ok: false, error: res.error }, { status: res.rateLimited ? 429 : 400 });
   await setParticipantCookie(res.data.token);
   return NextResponse.json({ ok: true, code: res.data.code });
 }
