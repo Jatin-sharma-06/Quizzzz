@@ -54,5 +54,10 @@ describe("quizSchema and settings", () => {
     expect(parseSettings({ maxParticipants: "lots" })).toEqual(DEFAULT_SETTINGS);
     expect(parseSettings(null)).toEqual(DEFAULT_SETTINGS);
     expect(parseSettings({ maxParticipants: 50 }).maxParticipants).toBe(50);
+    expect(parseSettings({ leaderboard: "end_only", showResults: false })).toEqual({
+      leaderboard: "end_only",
+      maxParticipants: DEFAULT_SETTINGS.maxParticipants,
+      showResults: false,
+    });
   });
 });

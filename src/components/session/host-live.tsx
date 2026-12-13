@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { CheckCircle2, ChevronRight, Flag, Pause, Play, Square, Timer, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -40,6 +40,7 @@ export function HostLive({ sessionId, paused, phase, offset, playerCount, onPhas
   const left = paused ? Math.ceil((phase.pausedRemainingMs ?? 0) / 1000) : ticking;
   const [answered, setAnswered] = useState(0);
   const [busy, setBusy] = useState(false);
+  const busyRef = useRef(false);
   const isLast = q.index + 1 >= q.total;
   const open = !reveal && !paused;
 
@@ -83,7 +84,7 @@ export function HostLive({ sessionId, paused, phase, offset, playerCount, onPhas
     const tick = setInterval(() => setNextIn(Math.max(0, Math.ceil((REVEAL_MS - (Date.now() - started)) / 1000))), 250);
     let cancelled = false;
     const t = setTimeout(async () => {
-      if (cancelled) return;
+      if (cancelled || busyRef.current) return;
       if (last) {
         const res = await endSessionAction(sessionId);
         if (cancelled) return;
@@ -103,14 +104,20 @@ export function HostLive({ sessionId, paused, phase, offset, playerCount, onPhas
   }, [advancing, q.id]);
 
   async function run<T>(fn: () => Promise<{ ok: true; data: T } | { ok: false; error: string }>, apply: (d: T) => void) {
+    if (busyRef.current) return;
+    busyRef.current = true;
     setBusy(true);
-    const res = await fn();
-    setBusy(false);
-    if (!res.ok) {
-      toast.error(res.error);
-      return;
+    try {
+      const res = await fn();
+      if (!res.ok) {
+        toast.error(res.error);
+        return;
+      }
+      apply(res.data);
+    } finally {
+      busyRef.current = false;
+      setBusy(false);
     }
-    apply(res.data);
   }
 
   const total = reveal ? Object.values(reveal.counts).reduce((a, b) => a + b, 0) : 0;

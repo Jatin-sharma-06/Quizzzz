@@ -53,18 +53,29 @@ export function ParticipantLobby(props: {
     }
   }, []);
 
+  const joinedIdsRef = useRef(new Set<string>([props.myId]));
+  const leftIdsRef = useRef(new Set<string>());
+
   const { connected } = useSessionChannel(
     props.sessionId,
     {
       participant_joined: (d: { id?: string }) => {
-        if (d?.id !== props.myId) setCount((c) => c + 1);
+        if (!d?.id || joinedIdsRef.current.has(d.id)) return;
+        joinedIdsRef.current.add(d.id);
+        setCount((c) => c + 1);
       },
       participant_removed: (d: { participantId: string }) => {
         if (d.participantId === props.myId) router.replace("/join?removed=1");
-        else setCount((c) => Math.max(0, c - 1));
+        else if (!leftIdsRef.current.has(d.participantId)) {
+          leftIdsRef.current.add(d.participantId);
+          setCount((c) => Math.max(0, c - 1));
+        }
       },
       participant_left: (d: { participantId: string }) => {
-        if (d.participantId !== props.myId) setCount((c) => Math.max(0, c - 1));
+        if (d.participantId !== props.myId && !leftIdsRef.current.has(d.participantId)) {
+          leftIdsRef.current.add(d.participantId);
+          setCount((c) => Math.max(0, c - 1));
+        }
       },
       session_cancelled: () => setCancelled(true),
       question_started: (phase: QuestionPhase) => setLive({ phase, offset: phase.serverNow - Date.now(), myOptionId: null }),

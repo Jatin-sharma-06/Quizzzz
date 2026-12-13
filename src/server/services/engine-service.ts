@@ -145,6 +145,14 @@ async function computeReveal(sessionId: string, cur: CurrentQuestion): Promise<R
 /** Reveals the result exactly once per question (SET NX) and broadcasts it. Safe to call from any closer. */
 async function finalizeClose(sessionId: string, cur: CurrentQuestion): Promise<Reveal> {
   const first = await redis().set(keys.closed(sessionId, cur.questionId), 1, { nx: true, ex: CURRENT_TTL_SECONDS });
+  if (!first) {
+    // Another closer already won the lock; briefly wait for it to populate the Redis cache so 100 concurrent syncs don't stampede Postgres.
+    const countsKey = keys.revealCounts(sessionId, cur.questionId);
+    for (let i = 0; i < 4; i++) {
+      if (await redis().exists(countsKey)) break;
+      await new Promise((r) => setTimeout(r, 120));
+    }
+  }
   const reveal = await computeReveal(sessionId, cur);
   if (first) await publish(publicChannel(sessionId), "question_closed", { reveal });
   return reveal;

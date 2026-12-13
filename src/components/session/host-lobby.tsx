@@ -53,15 +53,20 @@ export function HostLobby({ session, joinUrl, initialPhase }: { session: HostSes
   });
 
   // Realtime events can be missed (page loaded before the connection was ready, brief disconnects), so the database list
-  // is pulled once the connection is up and then every 8s while the lobby is open. Realtime stays the fast path.
+  // is pulled once the connection is up (in lobby or live) and every 8s while the lobby is open. Realtime stays the fast path.
   useEffect(() => {
-    if (status !== "WAITING") return;
+    if (status !== "WAITING" && status !== "LIVE" && status !== "PAUSED") return;
     let alive = true;
     const pull = async () => {
       const res = await listParticipantsAction(session.id);
       if (alive && res.ok) setPeople(res.data);
     };
     if (connected) pull();
+    if (status !== "WAITING") {
+      return () => {
+        alive = false;
+      };
+    }
     const t = setInterval(pull, 8000);
     return () => {
       alive = false;
