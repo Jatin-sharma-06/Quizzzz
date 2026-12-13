@@ -59,7 +59,7 @@ Later option for ~1,000 players: self-host Node + Redis + Postgres on one AWS EC
 - Services (`src/server/services/`): quiz, session, participant, engine (live state machine), answer, standings, export, admin.
 - Redis: `src/server/redis/{client,rate-limit,keys}.ts`. Realtime: `src/server/realtime/ably.ts`. Jobs: `src/server/jobs/qstash.ts`.
 - Migrations (`supabase/migrations/`): 1 schema, 2 RLS, 3 `finalize_session_results`, 4 question RPCs, 5 `join_session` /
-  `remove_participant`, 6 `session_standings`, 7 `hosted_quiz_lock`, 8 `leave_and_expire`. **All 8 must be applied** (SQL editor, in order).
+  `remove_participant`, 6 `session_standings`, 7 `hosted_quiz_lock`, 8 `leave_and_expire`, 9 `participant_user_history`. **All 9 must be applied** (SQL editor, in order).
 - Scripts: `scripts/copy-ably.mjs`, `scripts/loadtest.mjs`.
 - Tests: `tests/unit/` (quiz + session validation).
 

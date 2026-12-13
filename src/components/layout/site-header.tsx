@@ -58,7 +58,7 @@ export async function SiteHeader({ signedIn, variant = "default" }: { signedIn: 
               </>
             ) : (
               <Button asChild size="sm" className="hidden sm:inline-flex">
-                <Link href="/login">Host login</Link>
+                <Link href="/login">Sign in</Link>
               </Button>
             )}
 
@@ -89,6 +89,9 @@ export async function SiteHeader({ signedIn, variant = "default" }: { signedIn: 
                     <Link href="/sessions" className={menuItem}>
                       My sessions
                     </Link>
+                    <Link href="/history" className={menuItem}>
+                      Quiz history
+                    </Link>
                     <form action={signOut}>
                       <button type="submit" className={menuItem}>
                         <LogOut className="size-4" /> Sign out
@@ -97,7 +100,7 @@ export async function SiteHeader({ signedIn, variant = "default" }: { signedIn: 
                   </>
                 ) : (
                   <Link href="/login" className={menuItem}>
-                    Host login
+                    Sign in
                   </Link>
                 )}
               </div>

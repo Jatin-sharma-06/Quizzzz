@@ -13,7 +13,7 @@ Do the steps in order. Total time: about 30 minutes.
 
 1. **Rotate any secret that was ever shown in a terminal, chat or screenshot.** The QStash token was printed once during setup, so create a new one (Upstash Console, QStash, Tokens, Reset) and use the new value everywhere below.
 2. Confirm `.env.local` is **not** committed. `.gitignore` already excludes it, but check before the first push.
-3. Make sure all 8 migrations in `supabase/migrations/` have been run in the Supabase SQL editor, in filename order. The newest ones include `...000006_standings_fn.sql` (leaderboards), `...000007_hosted_quiz_lock.sql` (immutability), and `...000008_leave_and_expire.sql` (leave & session expiry).
+3. Make sure all 9 migrations in `supabase/migrations/` have been run in the Supabase SQL editor, in filename order. The newest ones include `...000006_standings_fn.sql` (leaderboards), `...000007_hosted_quiz_lock.sql` (immutability), `...000008_leave_and_expire.sql` (leave & session expiry), and `...000009_participant_user_history.sql` (signed-in player history).
 4. Run locally once and make sure these pass:
    ```
    npm run typecheck

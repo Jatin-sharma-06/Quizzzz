@@ -44,7 +44,7 @@ npm run dev                       # http://localhost:3000
 Never put a secret in a `NEXT_PUBLIC_` variable, and never commit `.env.local`.
 
 ### Database
-In the Supabase SQL editor, run every file in `supabase/migrations/` **in filename order** (all 8). Details and the schema
+In the Supabase SQL editor, run every file in `supabase/migrations/` **in filename order** (all 9). Details and the schema
 notes are in `supabase/README.md`.
 
 Make yourself Super Admin (after signing up):

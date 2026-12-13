@@ -7,10 +7,10 @@ import { Input } from "@/components/ui/input";
 import { Field } from "@/components/ui/field";
 import { joinAction } from "@/app/join/actions";
 
-export function JoinForm({ initialCode = "", notice }: { initialCode?: string; notice?: string }) {
+export function JoinForm({ initialCode = "", initialName = "", notice }: { initialCode?: string; initialName?: string; notice?: string }) {
   const router = useRouter();
   const [code, setCode] = useState(initialCode);
-  const [name, setName] = useState("");
+  const [name, setName] = useState(initialName);
   const [error, setError] = useState(notice ?? "");
   const [pending, start] = useTransition();
 

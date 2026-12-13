@@ -43,6 +43,13 @@ export default async function DashboardPage() {
           </Button>
         </Card>
         <Card className="mt-4">
+          <h2 className="font-semibold">Quiz history</h2>
+          <p className="mt-1 text-sm text-muted-foreground">View quizzes you joined while signed in, along with your scores and ranks.</p>
+          <Button asChild variant="outline" className="mt-4">
+            <Link href="/history">Open quiz history</Link>
+          </Button>
+        </Card>
+        <Card className="mt-4">
           <h2 className="font-semibold">Your profile</h2>
           <p className="mt-1 text-sm text-muted-foreground">Check your role, account status, and update your display name.</p>
           <Button asChild variant="outline" className="mt-4">

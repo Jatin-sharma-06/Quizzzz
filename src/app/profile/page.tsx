@@ -8,6 +8,7 @@ import { Card } from "@/components/ui/card";
 import { ProfileForm } from "@/components/auth/profile-form";
 import { signOut } from "@/app/auth/actions";
 import { getCurrentProfile, requireUser } from "@/server/auth/session";
+import { listMyParticipations } from "@/server/services/participant-service";
 import { createSupabaseServerClient } from "@/server/db/supabase-server";
 
 export const metadata = { title: "Profile - Quizzzz" };
@@ -16,10 +17,11 @@ export const dynamic = "force-dynamic";
 export default async function ProfilePage() {
   const user = await requireUser();
   const supabase = await createSupabaseServerClient();
-  const [profile, quizCountRes, sessionCountRes] = await Promise.all([
+  const [profile, quizCountRes, sessionCountRes, participations] = await Promise.all([
     getCurrentProfile(),
     supabase.from("quizzes").select("id", { count: "exact", head: true }).eq("creator_id", user.id),
     supabase.from("quiz_sessions").select("id", { count: "exact", head: true }).eq("host_id", user.id),
+    listMyParticipations(),
   ]);
 
   const displayName = profile?.displayName || "";
@@ -59,7 +61,7 @@ export default async function ProfilePage() {
             </div>
           </div>
 
-          <dl className="mt-6 grid gap-4 border-t border-border pt-5 text-sm sm:grid-cols-3">
+          <dl className="mt-6 grid gap-4 border-t border-border pt-5 text-sm sm:grid-cols-4">
             <div>
               <dt className="text-muted-foreground">Quizzes created</dt>
               <dd className="mt-0.5 text-lg font-semibold">{quizCountRes.count ?? 0}</dd>
@@ -67,6 +69,14 @@ export default async function ProfilePage() {
             <div>
               <dt className="text-muted-foreground">Sessions hosted</dt>
               <dd className="mt-0.5 text-lg font-semibold">{sessionCountRes.count ?? 0}</dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">Quizzes played</dt>
+              <dd className="mt-0.5 text-lg font-semibold">
+                <Link href="/history" className="hover:underline">
+                  {participations.length}
+                </Link>
+              </dd>
             </div>
             <div>
               <dt className="text-muted-foreground">Member since</dt>
