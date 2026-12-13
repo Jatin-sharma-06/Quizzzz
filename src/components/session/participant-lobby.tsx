@@ -9,7 +9,8 @@ import { Card } from "@/components/ui/card";
 import { useSessionChannel } from "@/lib/realtime/use-session-channel";
 import { QuestionView } from "./question-view";
 import { FinalStanding } from "./final-standing";
-import { ANSWER_GRACE_MS, type LiveState, type QuestionPhase, type Reveal } from "@/lib/types/live";
+import { ANSWER_GRACE_MS, type Leader, type LiveState, type QuestionPhase, type Reveal } from "@/lib/types/live";
+import type { QuizSettings } from "@/lib/validation/quiz";
 
 type Live = { phase: QuestionPhase; offset: number; myOptionId: string | null };
 
@@ -23,19 +24,22 @@ export function ParticipantLobby(props: {
   initialCount: number;
   initialPhase: QuestionPhase | null;
   initialMyOptionId: string | null;
-  showLeaderboard?: boolean;
+  leaderboardMode?: QuizSettings["leaderboard"];
   showResults?: boolean;
 }) {
   const router = useRouter();
   const [count, setCount] = useState(props.initialCount);
   const [cancelled, setCancelled] = useState(props.initialStatus === "CANCELLED");
   const [ended, setEnded] = useState(props.initialStatus === "COMPLETED");
+  const [prevLeaders, setPrevLeaders] = useState<Leader[]>([]);
+  const leaderboardMode = props.leaderboardMode ?? "after_question";
   // offset = serverNow - clientNow at the moment a phase arrives (corrects wrong device clocks)
   const [live, setLive] = useState<Live | null>(
     props.initialPhase ? { phase: props.initialPhase, offset: props.initialPhase.serverNow - Date.now(), myOptionId: props.initialMyOptionId } : null,
   );
 
   const applyReveal = useCallback((reveal: Reveal) => {
+    if (reveal.leaders.length > 0) setPrevLeaders(reveal.leaders);
     setLive((l) => (l && l.phase.question.id === reveal.questionId ? { ...l, phase: { ...l.phase, reveal } } : l));
   }, []);
 
@@ -47,7 +51,10 @@ export function ParticipantLobby(props: {
       const state = (await res.json()) as LiveState;
       if (state.status === "COMPLETED") return setEnded(true);
       if (state.status === "CANCELLED") return setCancelled(true);
-      if (state.phase) setLive((l) => ({ phase: state.phase as QuestionPhase, offset: (state.phase as QuestionPhase).serverNow - Date.now(), myOptionId: state.myOptionId ?? (l?.phase.question.id === state.phase?.question.id ? (l?.myOptionId ?? null) : null) }));
+      if (state.phase) {
+        if (state.phase.reveal?.leaders.length) setPrevLeaders(state.phase.reveal.leaders);
+        setLive((l) => ({ phase: state.phase as QuestionPhase, offset: (state.phase as QuestionPhase).serverNow - Date.now(), myOptionId: state.myOptionId ?? (l?.phase.question.id === state.phase?.question.id ? (l?.myOptionId ?? null) : null) }));
+      }
     } catch {
       /* offline: realtime reconnect will trigger another sync */
     }
@@ -138,7 +145,8 @@ export function ParticipantLobby(props: {
         phase={live.phase}
         offset={live.offset}
         initialOptionId={live.myOptionId}
-        showLeaderboard={props.showLeaderboard ?? true}
+        showLeaderboard={leaderboardMode !== "end_only"}
+        previousLeaders={leaderboardMode === "during" ? prevLeaders : []}
       />
     );
   }

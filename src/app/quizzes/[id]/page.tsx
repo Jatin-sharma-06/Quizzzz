@@ -58,7 +58,7 @@ export default async function QuizEditorPage({ params }: { params: Promise<{ id:
           {quiz.hasSessions && (
             <Card className="flex items-start gap-3 border-primary/40 bg-primary/5 p-4 text-sm">
               <Lock className="mt-0.5 size-4 shrink-0 text-primary" />
-              This quiz has already been hosted, so its questions are locked to protect recorded results.
+              This quiz has already been hosted, so its questions are locked to protect recorded results. Use Duplicate above to make an editable copy.
             </Card>
           )}
           <QuestionList quizId={quiz.id} questions={quiz.questions} locked={quiz.hasSessions} />

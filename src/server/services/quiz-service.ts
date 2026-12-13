@@ -77,6 +77,8 @@ export async function getQuizForEdit(quizId: string): Promise<EditableQuiz | nul
 
 export async function createQuiz(userId: string, input: QuizInput): Promise<Result<{ id: string }>> {
   const supabase = await createSupabaseServerClient();
+  const { data: me } = await supabase.from("profiles").select("status").eq("id", userId).maybeSingle();
+  if (me?.status !== "active") return fail("Your account is suspended.");
   const { data, error } = await supabase
     .from("quizzes")
     .insert({ creator_id: userId, ...input })
@@ -154,13 +156,16 @@ export async function reorderQuestions(quizId: string, ids: string[]): Promise<R
 
 /** Creates an unlocked draft copy of a quiz and all its questions. */
 export async function duplicateQuiz(userId: string, quizId: string): Promise<Result<{ id: string }>> {
+  const supabase = await createSupabaseServerClient();
+  const { data: me } = await supabase.from("profiles").select("status").eq("id", userId).maybeSingle();
+  if (me?.status !== "active") return fail("Your account is suspended.");
+
   const src = await getQuizForEdit(quizId);
   if (!src) return fail("Quiz not found.");
 
   const suffix = " (Copy)";
   const title = src.title.length + suffix.length <= 120 ? src.title + suffix : src.title.slice(0, 120 - suffix.length).trimEnd() + suffix;
 
-  const supabase = await createSupabaseServerClient();
   const { data: created, error } = await supabase
     .from("quizzes")
     .insert({

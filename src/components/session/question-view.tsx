@@ -6,7 +6,7 @@ import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import { useCountdown } from "@/lib/realtime/use-countdown";
 import { Leaderboard } from "./leaderboard";
-import type { MyStanding, QuestionPhase } from "@/lib/types/live";
+import type { Leader, MyStanding, QuestionPhase } from "@/lib/types/live";
 
 const COLORS = ["bg-rose-500/15 border-rose-500/40", "bg-sky-500/15 border-sky-500/40", "bg-amber-500/15 border-amber-500/40", "bg-emerald-500/15 border-emerald-500/40", "bg-violet-500/15 border-violet-500/40", "bg-pink-500/15 border-pink-500/40"];
 
@@ -15,11 +15,13 @@ export function QuestionView({
   offset,
   initialOptionId,
   showLeaderboard = true,
+  previousLeaders = [],
 }: {
   phase: QuestionPhase;
   offset: number;
   initialOptionId: string | null;
   showLeaderboard?: boolean;
+  previousLeaders?: Leader[];
 }) {
   const q = phase.question;
   const reveal = phase.reveal;
@@ -156,6 +158,14 @@ export function QuestionView({
           <p className="font-semibold">Explanation</p>
           <p className="mt-1 whitespace-pre-line text-muted-foreground">{reveal.explanation}</p>
         </div>
+      )}
+      {!reveal && showLeaderboard && previousLeaders.length > 0 && (
+        <details className="border-t border-border pt-3 text-sm">
+          <summary className="cursor-pointer font-medium text-muted-foreground hover:text-foreground">Current standings</summary>
+          <div className="mt-3">
+            <Leaderboard rows={previousLeaders.slice(0, 5)} />
+          </div>
+        </details>
       )}
       {reveal && showLeaderboard && (standing || reveal.leaders.length > 0) && (
         <div className="space-y-3 border-t border-border pt-4">

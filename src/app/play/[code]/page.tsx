@@ -48,7 +48,7 @@ export default async function PlayPage({ params }: { params: Promise<{ code: str
           initialPhase={live.phase}
           initialMyOptionId={live.myOptionId}
           initialCount={session.participant_count}
-          showLeaderboard={settings.leaderboard !== "end_only"}
+          leaderboardMode={settings.leaderboard}
           showResults={settings.showResults}
         />
       </main>
