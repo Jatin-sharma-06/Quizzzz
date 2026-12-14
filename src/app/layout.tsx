@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { JetBrains_Mono, Urbanist } from "next/font/google";
 import { Toaster } from "sonner";
 import { ThemeProvider } from "@/components/layout/theme-provider";
+import { publicEnv } from "@/lib/env";
 import { getAdmin } from "@/server/auth/session";
 import "./globals.css";
 
@@ -9,6 +10,7 @@ const urbanist = Urbanist({ subsets: ["latin"], weight: ["400", "500", "600", "7
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(publicEnv.NEXT_PUBLIC_APP_URL),
   title: "Quizzzz - live quiz competitions",
   description: "Host real-time quiz competitions with fair, server-timed scoring.",
 };
