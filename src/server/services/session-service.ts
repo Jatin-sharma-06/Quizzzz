@@ -1,6 +1,7 @@
 import "server-only";
 import { randomInt } from "node:crypto";
 import { createSupabaseAdminClient, createSupabaseServerClient } from "@/server/db/supabase-server";
+import { getCurrentProfile } from "@/server/auth/session";
 import { publicChannel, publish } from "@/server/realtime/ably";
 import { redis } from "@/server/redis/client";
 import { identityKey } from "@/server/auth/participant";
@@ -56,6 +57,7 @@ export type HostSessionView = {
   quizTitle: string;
   joinCode: string;
   status: string;
+  createdAt: string;
   participantCount: number;
   maxParticipants: number;
   questionCount: number;
@@ -67,7 +69,7 @@ export async function getHostSession(sessionId: string): Promise<HostSessionView
   const supabase = await createSupabaseServerClient();
   const { data: s } = await supabase
     .from("quiz_sessions")
-    .select("id,quiz_id,join_code,status,participant_count,settings,quizzes(title,questions(count))")
+    .select("id,quiz_id,join_code,status,created_at,participant_count,settings,quizzes(title,questions(count))")
     .eq("id", sessionId)
     .maybeSingle();
   if (!s) return null;
@@ -84,6 +86,7 @@ export async function getHostSession(sessionId: string): Promise<HostSessionView
     quizTitle: quiz?.title ?? "Quiz",
     joinCode: s.join_code,
     status: s.status,
+    createdAt: s.created_at,
     participantCount: s.participant_count,
     maxParticipants: parseSettings(s.settings).maxParticipants,
     questionCount: quiz?.questions[0]?.count ?? 0,
@@ -104,17 +107,23 @@ export async function listParticipants(sessionId: string): Promise<{ id: string;
   return (data ?? []).map((p) => ({ id: p.id, displayName: p.display_name, joinedAt: p.joined_at }));
 }
 
-/** Confirms the caller hosts the session (RLS) before any service-role write. */
+/** Verifies host/admin ownership + active status in one session lookup (reuses cached profile). */
+export async function getAuthorizedHostSession(sessionId: string): Promise<{ quizId: string; status: string } | null> {
+  const profile = await getCurrentProfile();
+  if (!profile || profile.status !== "active") return null;
+  const { data } = await createSupabaseAdminClient()
+    .from("quiz_sessions")
+    .select("host_id,quiz_id,status")
+    .eq("id", sessionId)
+    .maybeSingle();
+  if (!data) return null;
+  if (data.host_id !== profile.id && profile.role !== "admin") return null;
+  return { quizId: data.quiz_id, status: data.status };
+}
+
+/** Confirms the caller hosts the session (and is active) before any service-role write. */
 export async function assertHost(sessionId: string): Promise<boolean> {
-  const supabase = await createSupabaseServerClient();
-  const [{ data }, { data: auth }] = await Promise.all([
-    supabase.from("quiz_sessions").select("id").eq("id", sessionId).maybeSingle(),
-    supabase.auth.getUser(),
-  ]);
-  if (!data || !auth.user) return false;
-  // A suspended account must lose control of its live sessions too (RLS alone only checks ownership).
-  const { data: me } = await supabase.from("profiles").select("status").eq("id", auth.user.id).maybeSingle();
-  return me?.status === "active";
+  return !!(await getAuthorizedHostSession(sessionId));
 }
 
 export async function cancelSession(sessionId: string): Promise<Result<null>> {

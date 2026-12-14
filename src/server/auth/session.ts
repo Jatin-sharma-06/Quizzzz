@@ -1,4 +1,5 @@
 import "server-only";
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "@/server/db/supabase-server";
 
@@ -12,8 +13,8 @@ export type AppProfile = {
   createdAt: string;
 };
 
-/** Returns the verified user or null. Uses getUser() (server-validated), never getSession(). */
-export async function getCurrentUser(): Promise<AppUser | null> {
+/** Returns the verified user or null (deduplicated per request). Uses getUser() (server-validated), never getSession(). */
+export const getCurrentUser = cache(async (): Promise<AppUser | null> => {
   try {
     const supabase = await createSupabaseServerClient();
     const { data } = await supabase.auth.getUser();
@@ -21,10 +22,10 @@ export async function getCurrentUser(): Promise<AppUser | null> {
   } catch {
     return null; // backend not configured / unreachable
   }
-}
+});
 
-/** Returns the verified user's profile row (via RLS), or null when signed out / unavailable. */
-export async function getCurrentProfile(): Promise<AppProfile | null> {
+/** Returns the verified user's profile row (via RLS, deduplicated per request), or null when signed out / unavailable. */
+export const getCurrentProfile = cache(async (): Promise<AppProfile | null> => {
   const user = await getCurrentUser();
   if (!user) return null;
   try {
@@ -55,7 +56,7 @@ export async function getCurrentProfile(): Promise<AppProfile | null> {
   } catch {
     return null;
   }
-}
+});
 
 export async function requireUser(): Promise<AppUser> {
   const user = await getCurrentUser();
@@ -63,13 +64,10 @@ export async function requireUser(): Promise<AppUser> {
   return user;
 }
 
-/** Verified Super Admin or a redirect. Role is read through RLS (own row) and re-checked on every call. */
+/** Verified Super Admin or null. Reuses the per-request profile lookup. */
 export async function getAdmin(): Promise<AppUser | null> {
-  const user = await getCurrentUser();
-  if (!user) return null;
-  const supabase = await createSupabaseServerClient();
-  const { data } = await supabase.from("profiles").select("role,status").eq("id", user.id).maybeSingle();
-  return data?.role === "admin" && data.status === "active" ? user : null;
+  const profile = await getCurrentProfile();
+  return profile?.role === "admin" && profile.status === "active" ? { id: profile.id, email: profile.email || null } : null;
 }
 
 export async function requireAdmin(): Promise<AppUser> {
@@ -78,8 +76,10 @@ export async function requireAdmin(): Promise<AppUser> {
   return user;
 }
 
-/** Checks whether the signed-in user's account is suspended. */
+/** Checks whether the signed-in user's account is suspended (reuses the per-request profile lookup). */
 export async function isSuspended(userId: string): Promise<boolean> {
+  const profile = await getCurrentProfile();
+  if (profile?.id === userId) return profile.status === "suspended";
   try {
     const supabase = await createSupabaseServerClient();
     const { data } = await supabase.from("profiles").select("status").eq("id", userId).maybeSingle();

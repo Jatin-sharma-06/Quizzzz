@@ -5,6 +5,7 @@ import { getParticipant } from "@/server/auth/participant";
 import { createSupabaseAdminClient } from "@/server/db/supabase-server";
 import { getLiveState } from "@/server/services/engine-service";
 import { expireStaleSessions } from "@/server/services/expiry-service";
+import { SESSION_MAX_AGE_HOURS } from "@/lib/types/live";
 import { parseSettings } from "@/lib/validation/quiz";
 import { joinCodeSchema } from "@/lib/validation/session";
 
@@ -22,13 +23,16 @@ export default async function PlayPage({ params }: { params: Promise<{ code: str
   const admin = createSupabaseAdminClient();
   let { data: session } = await admin
     .from("quiz_sessions")
-    .select("id,join_code,status,participant_count,settings,quizzes(title,instructions)")
+    .select("id,join_code,status,created_at,participant_count,settings,quizzes(title,instructions)")
     .eq("id", me.sessionId)
     .maybeSingle();
   // The cookie must belong to THIS code's session.
   if (!session || session.join_code !== parsed.data) redirect(`/join?code=${parsed.data}`);
-  if (["CREATED", "WAITING", "LIVE", "PAUSED"].includes(session.status) && (await expireStaleSessions({ sessionId: session.id })).length) {
-    session = (await admin.from("quiz_sessions").select("id,join_code,status,participant_count,settings,quizzes(title,instructions)").eq("id", me.sessionId).maybeSingle()).data ?? session;
+  const isStale =
+    ["CREATED", "WAITING", "LIVE", "PAUSED"].includes(session.status) &&
+    Date.parse(session.created_at) < Date.now() - SESSION_MAX_AGE_HOURS * 3600_000;
+  if (isStale && (await expireStaleSessions({ sessionId: session.id })).length) {
+    session = (await admin.from("quiz_sessions").select("id,join_code,status,created_at,participant_count,settings,quizzes(title,instructions)").eq("id", me.sessionId).maybeSingle()).data ?? session;
   }
   const live = await getLiveState(session.id, me.id);
   const quiz = session.quizzes as unknown as { title: string; instructions: string } | null;

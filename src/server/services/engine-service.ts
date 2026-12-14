@@ -4,7 +4,7 @@ import { publicChannel, publish } from "@/server/realtime/ably";
 import { redis } from "@/server/redis/client";
 import { keys } from "@/server/redis/keys";
 import { scheduleQuestionClose } from "@/server/jobs/qstash";
-import { assertHost } from "./session-service";
+import { assertHost, getAuthorizedHostSession } from "./session-service";
 import { getBoard } from "./standings-service";
 import { ANSWER_GRACE_MS, type LiveState, type PublicQuestion, type QuestionPhase, type Reveal } from "@/lib/types/live";
 import { parseSettings } from "@/lib/validation/quiz";
@@ -47,6 +47,13 @@ type QuestionRow = {
 };
 
 async function loadQuestions(quizId: string): Promise<QuestionRow[]> {
+  const cacheKey = keys.questions(quizId);
+  try {
+    const cached = await redis().get<QuestionRow[] | string>(cacheKey);
+    if (cached) return typeof cached === "string" ? (JSON.parse(cached) as QuestionRow[]) : cached;
+  } catch {
+    /* fall through to Postgres */
+  }
   const { data, error } = await createSupabaseAdminClient()
     .from("questions")
     .select("id,question_text,points,time_limit_seconds,explanation,question_options(id,option_text,option_order),question_answer_keys(correct_option_id)")
@@ -54,7 +61,23 @@ async function loadQuestions(quizId: string): Promise<QuestionRow[]> {
     .eq("is_active", true)
     .order("question_order", { ascending: true });
   if (error) throw new Error("Failed to load questions");
-  return (data ?? []) as unknown as QuestionRow[];
+  const rows = (data ?? []) as unknown as QuestionRow[];
+  if (rows.length > 0) redis().set(cacheKey, JSON.stringify(rows), { ex: CURRENT_TTL_SECONDS }).catch(() => {});
+  return rows;
+}
+
+async function isEndOnly(sessionId: string): Promise<boolean> {
+  const cfgKey = keys.settings(sessionId);
+  try {
+    const cached = await redis().get<{ endOnly: boolean } | string>(cfgKey);
+    if (cached) return (typeof cached === "string" ? (JSON.parse(cached) as { endOnly: boolean }) : cached).endOnly;
+  } catch {
+    /* fall through to Postgres */
+  }
+  const { data: sess } = await createSupabaseAdminClient().from("quiz_sessions").select("settings").eq("id", sessionId).maybeSingle();
+  const endOnly = parseSettings(sess?.settings).leaderboard === "end_only";
+  redis().set(cfgKey, JSON.stringify({ endOnly }), { ex: CURRENT_TTL_SECONDS }).catch(() => {});
+  return endOnly;
 }
 
 const correctOf = (q: QuestionRow) => (Array.isArray(q.question_answer_keys) ? q.question_answer_keys[0] : q.question_answer_keys)?.correct_option_id;
@@ -128,8 +151,7 @@ async function computeReveal(sessionId: string, cur: CurrentQuestion): Promise<R
     counts = fresh;
     await redis().set(countsKey, JSON.stringify(fresh), { ex: CURRENT_TTL_SECONDS });
   }
-  const { data: sess } = await admin.from("quiz_sessions").select("settings").eq("id", sessionId).maybeSingle();
-  const endOnly = parseSettings(sess?.settings).leaderboard === "end_only";
+  const endOnly = await isEndOnly(sessionId);
   const board = endOnly ? { top: [], players: 0 } : await getBoard(sessionId, cur.questionId); // snapshot, cached per question
   return {
     questionId: cur.questionId,
@@ -185,12 +207,7 @@ export async function startQuestionAt(sessionId: string, quizId: string, index: 
   return { ok: true, data: phase };
 }
 
-type HostSession = { quizId: string; status: string };
-async function hostSession(sessionId: string): Promise<HostSession | null> {
-  if (!(await assertHost(sessionId))) return null;
-  const { data } = await createSupabaseAdminClient().from("quiz_sessions").select("quiz_id,status").eq("id", sessionId).maybeSingle();
-  return data ? { quizId: data.quiz_id, status: data.status } : null;
-}
+const hostSession = getAuthorizedHostSession;
 
 /** Host action: WAITING -> LIVE and the first question. */
 export async function startSession(sessionId: string): Promise<Result<QuestionPhase>> {

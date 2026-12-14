@@ -7,7 +7,9 @@ type HeaderReader = { get(name: string): string | null };
  * and only then falls back to the LAST x-forwarded-for hop (the one our own proxy appended; earlier hops are client-controlled).
  */
 export function clientIp(h: HeaderReader): string {
-  const direct = h.get("x-vercel-forwarded-for") || h.get("x-real-ip");
+  // Previous: did not check Netlify's platform-set `x-nf-client-connection-ip`, so Netlify deployments fell back to x-forwarded-for.
+  // const direct = h.get("x-vercel-forwarded-for") || h.get("x-real-ip");
+  const direct = h.get("x-nf-client-connection-ip") || h.get("x-vercel-forwarded-for") || h.get("x-real-ip");
   if (direct) return direct.split(",")[0].trim();
   const xff = h.get("x-forwarded-for");
   if (xff) return xff.split(",").at(-1)!.trim();

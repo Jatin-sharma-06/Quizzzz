@@ -22,9 +22,15 @@ export async function createSupabaseServerClient() {
   });
 }
 
-/** Service-role client. Bypasses RLS: server code only, always authorize before use. */
-export function createSupabaseAdminClient() {
+function makeAdminClient() {
   return createClient(publicEnv.NEXT_PUBLIC_SUPABASE_URL, serverEnv().SUPABASE_SERVICE_ROLE_KEY, {
     auth: { persistSession: false, autoRefreshToken: false },
   });
+}
+
+let adminClient: ReturnType<typeof makeAdminClient> | undefined;
+
+/** Service-role client (singleton). Bypasses RLS: server code only, always authorize before use. */
+export function createSupabaseAdminClient() {
+  return (adminClient ??= makeAdminClient());
 }

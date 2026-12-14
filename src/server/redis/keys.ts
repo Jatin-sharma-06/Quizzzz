@@ -8,6 +8,10 @@ export const keys = {
   closed: (sessionId: string, questionId: string) => `s:${sessionId}:closed:${questionId}`,
   /** Cached per-option answer counts once a question is closed. */
   revealCounts: (sessionId: string, questionId: string) => `s:${sessionId}:counts:${questionId}`,
+  /** Cached session settings snapshot (immutable once created). */
+  settings: (sessionId: string) => `s:${sessionId}:cfg`,
+  /** Cached immutable question list for a hosted quiz. */
+  questions: (quizId: string) => `q:${quizId}`,
   /** Number of answers received for a question. */
   count: (sessionId: string, questionId: string) => `s:${sessionId}:n:${questionId}`,
 };
