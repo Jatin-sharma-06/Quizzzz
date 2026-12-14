@@ -3,7 +3,7 @@
   publish = ".next"
 
 [build.environment]
-  NODE_VERSION = "20"
+  NODE_VERSION = "22"
   # Public/non-secret config keys intentionally appear in client bundles, docs, or defaults; keep secrets scanning active for all actual credentials.
   SECRETS_SCAN_OMIT_KEYS = "NEXT_PUBLIC_APP_URL,NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_ANON_KEY,QSTASH_URL,SMTP_HOST,SMTP_PORT,EMAIL_FROM"
 

@@ -6,7 +6,7 @@ import { publicEnv } from "@/lib/env";
 import { getAdmin } from "@/server/auth/session";
 import "./globals.css";
 
-const urbanist = Urbanist({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-sans" });
+const urbanist = Urbanist({ subsets: ["latin"], variable: "--font-sans" });
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" });
 
 export const metadata: Metadata = {
