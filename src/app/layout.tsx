@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { JetBrains_Mono, Urbanist } from "next/font/google";
 import { Toaster } from "sonner";
 import { ThemeProvider } from "@/components/layout/theme-provider";
 import { getAdmin } from "@/server/auth/session";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
+const urbanist = Urbanist({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-sans" });
+const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" });
 
 export const metadata: Metadata = {
   title: "Quizzzz - live quiz competitions",
@@ -19,7 +20,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en" suppressHydrationWarning>
       <head>{hideDevBadge && <style>{"nextjs-portal{display:none!important}"}</style>}</head>
-      <body className={inter.variable + " font-sans"}>
+      <body className={`${urbanist.variable} ${mono.variable} font-sans`}>
         <ThemeProvider>
           {children}
           <Toaster richColors position="top-center" />

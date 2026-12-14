@@ -4,17 +4,17 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 rounded-full text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex items-center justify-center gap-2 rounded-full text-sm font-medium transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground shadow-md shadow-primary/30 hover:brightness-110 active:scale-[0.98]",
-        outline: "border border-border bg-card shadow-sm hover:bg-muted dark:bg-muted/40 dark:hover:bg-muted",
-        dark: "bg-ink text-ink-foreground hover:opacity-90",
-        ghost: "hover:bg-muted",
-        destructive: "bg-destructive text-white hover:brightness-110",
+        default: "bg-primary text-primary-foreground shadow-sm hover:opacity-90 active:scale-[0.98]",
+        outline: "border border-border bg-card hover:bg-muted dark:bg-card/80 dark:hover:bg-muted",
+        dark: "bg-ink text-ink-foreground hover:opacity-90 active:scale-[0.98]",
+        ghost: "text-muted-foreground hover:bg-muted hover:text-foreground",
+        destructive: "bg-destructive text-white hover:opacity-90",
       },
-      size: { default: "h-11 px-5", sm: "h-9 px-3", lg: "h-12 px-7 text-base" },
+      size: { default: "h-10 px-5", sm: "h-9 px-4 text-xs", lg: "h-12 px-7 text-base" },
     },
     defaultVariants: { variant: "default", size: "default" },
   },

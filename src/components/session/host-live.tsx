@@ -121,55 +121,82 @@ export function HostLive({ sessionId, paused, phase, offset, playerCount, onPhas
   }
 
   const total = reveal ? Object.values(reveal.counts).reduce((a, b) => a + b, 0) : 0;
+  const timePct = reveal ? 0 : Math.max(0, Math.min(100, (left / Math.max(1, q.timeLimitSeconds)) * 100));
+  const answeredCount = reveal ? total : answered;
+  const answeredPct = playerCount > 0 ? Math.min(100, Math.round((answeredCount / playerCount) * 100)) : 0;
 
   return (
     <div className="space-y-4">
-      <Card className="space-y-6 p-6 sm:p-8">
-        <div className="flex items-center justify-between text-sm text-muted-foreground">
-          <span>
-            Question {q.index + 1} of {q.total} · {q.points} pts
-          </span>
-          <span suppressHydrationWarning className={cn("inline-flex items-center gap-1.5 font-mono text-lg font-bold", left <= 5 && open && "text-destructive")}>
-            {paused ? <Pause className="size-5" /> : <Timer className="size-5" />} {reveal ? 0 : left}s
-          </span>
+      <Card className="overflow-hidden p-0">
+        <div className="h-1.5 w-full bg-muted">
+          <div
+            className={cn(
+              "h-full transition-[width] duration-500 ease-linear",
+              left <= 5 && open ? "bg-destructive" : "bg-primary",
+            )}
+            style={{ width: `${timePct}%` }}
+          />
         </div>
-        <h1 className="text-2xl font-bold leading-snug">{q.text}</h1>
-        <ol className="grid gap-2">
-          {q.options.map((o, i) => {
-            const correct = reveal?.correctOptionId === o.id;
-            const n = reveal?.counts[o.id] ?? 0;
-            const pct = total ? Math.round((n / total) * 100) : 0;
-            return (
-              <li key={o.id} className={cn("relative overflow-hidden rounded-xl border px-4 py-3 text-sm", correct ? "border-emerald-500 bg-emerald-500/10" : "border-border")}>
-                {reveal && <span aria-hidden className={cn("absolute inset-y-0 left-0", correct ? "bg-emerald-500/20" : "bg-muted")} style={{ width: `${pct}%` }} />}
-                <span className="relative flex items-center justify-between gap-3">
-                  <span>
-                    <span className="mr-2 font-mono text-muted-foreground">{String.fromCharCode(65 + i)}</span>
-                    {o.text}
-                  </span>
-                  {reveal && (
-                    <span className="flex shrink-0 items-center gap-2 font-medium">
-                      {correct && <CheckCircle2 className="size-4 text-emerald-600 dark:text-emerald-400" />}
-                      {n} ({pct}%)
-                    </span>
-                  )}
-                </span>
-              </li>
-            );
-          })}
-        </ol>
-        <div className="flex items-center justify-between rounded-xl bg-muted px-4 py-3 text-sm">
-          <span className="inline-flex items-center gap-2 font-medium">
-            <Users className="size-4" /> {reveal ? total : answered} of {playerCount} answered
-          </span>
-          <span className="text-muted-foreground">{paused ? "Paused" : reveal ? "Question closed" : left <= 0 ? "Closing…" : "Question open"}</span>
-        </div>
-        {reveal?.explanation && (
-          <div className="rounded-xl border border-border bg-muted/50 p-4 text-sm">
-            <p className="font-semibold">Explanation</p>
-            <p className="mt-1 whitespace-pre-line text-muted-foreground">{reveal.explanation}</p>
+        <div className="space-y-6 p-6 sm:p-8">
+          <div className="flex items-center justify-between text-sm text-muted-foreground">
+            <span className="font-medium">
+              Question {q.index + 1} of {q.total} · <span className="font-mono">{q.points} pts</span>
+            </span>
+            <span
+              suppressHydrationWarning
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-full bg-muted px-3 py-1 font-mono text-sm font-bold text-foreground",
+                left <= 5 && open && "bg-destructive/15 text-destructive",
+              )}
+            >
+              {paused ? <Pause className="size-4" /> : <Timer className="size-4" />} {reveal ? 0 : left}s
+            </span>
           </div>
-        )}
+          <h1 className="text-2xl font-bold leading-snug tracking-tight">{q.text}</h1>
+          <ol className="grid gap-2">
+            {q.options.map((o, i) => {
+              const correct = reveal?.correctOptionId === o.id;
+              const n = reveal?.counts[o.id] ?? 0;
+              const pct = total ? Math.round((n / total) * 100) : 0;
+              return (
+                <li key={o.id} className={cn("relative overflow-hidden rounded-xl border px-4 py-3 text-sm", correct ? "border-success bg-success/10" : "border-border bg-background/50")}>
+                  {reveal && <span aria-hidden className={cn("absolute inset-y-0 left-0 transition-all duration-500", correct ? "bg-success/15" : "bg-muted")} style={{ width: `${pct}%` }} />}
+                  <span className="relative flex items-center justify-between gap-3">
+                    <span className="flex items-center gap-2.5 font-medium">
+                      <span className={cn("grid size-6 shrink-0 place-items-center rounded-md border border-border bg-card font-mono text-xs font-bold text-muted-foreground", correct && "border-success bg-success text-white")}>
+                        {String.fromCharCode(65 + i)}
+                      </span>
+                      {o.text}
+                    </span>
+                    {reveal && (
+                      <span className="flex shrink-0 items-center gap-2 font-mono text-xs font-semibold">
+                        {correct && <CheckCircle2 className="size-4 text-success" />}
+                        {n} ({pct}%)
+                      </span>
+                    )}
+                  </span>
+                </li>
+              );
+            })}
+          </ol>
+          <div className="space-y-2 rounded-xl bg-muted/70 px-4 py-3 text-sm">
+            <div className="flex items-center justify-between">
+              <span className="inline-flex items-center gap-2 font-medium">
+                <Users className="size-4 text-primary" /> {answeredCount} of {playerCount} answered
+              </span>
+              <span className="text-muted-foreground">{paused ? "Paused" : reveal ? "Question closed" : left <= 0 ? "Closing…" : "Question open"}</span>
+            </div>
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-background">
+              <div className="h-full rounded-full bg-primary transition-all duration-300" style={{ width: `${answeredPct}%` }} />
+            </div>
+          </div>
+          {reveal?.explanation && (
+            <div className="rounded-xl border border-border bg-muted/40 p-4 text-sm">
+              <p className="font-semibold">Explanation</p>
+              <p className="mt-1 whitespace-pre-line text-muted-foreground">{reveal.explanation}</p>
+            </div>
+          )}
+        </div>
       </Card>
 
       {reveal && (

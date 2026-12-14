@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { safeNext } from "@/lib/safe-redirect";
+import { profileSchema } from "@/lib/validation/auth";
 import { displayNameSchema } from "@/lib/validation/session";
 
 describe("safeNext (open-redirect guard)", () => {
@@ -18,5 +19,13 @@ describe("display name spoofing", () => {
   });
   it("still accepts normal international names and emoji", () => {
     for (const n of ["Ada", "José", "李雷", "Zoë 🎉"]) expect(displayNameSchema.safeParse(n).success).toBe(true);
+  });
+});
+
+describe("profile display name validation", () => {
+  it("trims valid names and rejects too short or too long", () => {
+    expect(profileSchema.parse({ displayName: "  Ada Lovelace  " })).toEqual({ displayName: "Ada Lovelace" });
+    expect(profileSchema.safeParse({ displayName: "A" }).success).toBe(false);
+    expect(profileSchema.safeParse({ displayName: "x".repeat(41) }).success).toBe(false);
   });
 });

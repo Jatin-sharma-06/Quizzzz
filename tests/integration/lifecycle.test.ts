@@ -93,8 +93,84 @@ describe("hosted quiz lock (migration 7)", () => {
     ]);
     await createSession(host.id, q.id);
     const { data: qs } = await admin().from("questions").select("id").eq("quiz_id", q.id).order("question_order");
-    const { error } = await admin().rpc("reorder_questions", { p_quiz_id: q.id, p_ids: qs!.map((x) => x.id).reverse() });
-    // service role bypasses RLS but reorder_questions itself must still refuse
+    const client = anon();
+    const { error: signErr } = await client.auth.signInWithPassword({ email: host.email, password: host.password });
+    expect(signErr).toBeNull();
+    const { error } = await client.rpc("reorder_questions", { p_quiz_id: q.id, p_ids: qs!.map((x) => x.id).reverse() });
     expect(error?.message).toContain("QUIZ_HAS_SESSIONS");
+  });
+});
+
+describe("signed-in participant history (migration 9)", () => {
+  it("links user_id, rotates token on active rejoin, lists history respecting showResults, and resumes", async () => {
+    const player = await createTestHost();
+    try {
+      const client = anon();
+      const { error: signErr } = await client.auth.signInWithPassword({ email: player.email, password: player.password });
+      expect(signErr).toBeNull();
+
+      // 1. Open session with showResults: true (default)
+      const s1 = await createSession(host.id, quiz.id);
+      const h1 = randomUUID();
+      const { data: pid1, error: jErr1 } = await admin().rpc("join_session", {
+        p_session_id: s1.id,
+        p_name: "PlayerOne",
+        p_normalized: "playerone",
+        p_token_hash: h1,
+        p_extra: {},
+        p_user_id: player.id,
+      });
+      expect(jErr1).toBeNull();
+
+      // Rejoining active seat rotates hash without adding a second seat
+      const h2 = randomUUID();
+      const { data: pid1Again } = await admin().rpc("join_session", {
+        p_session_id: s1.id,
+        p_name: "PlayerOne",
+        p_normalized: "playerone",
+        p_token_hash: h2,
+        p_extra: {},
+        p_user_id: player.id,
+      });
+      expect(pid1Again).toBe(pid1);
+      const { data: sessRow } = await admin().from("quiz_sessions").select("participant_count").eq("id", s1.id).single();
+      expect(sessRow?.participant_count).toBe(1);
+
+      // Resume updates token hash and returns join code while open
+      const h3 = randomUUID();
+      const { data: resumedCode, error: resErr } = await client.rpc("resume_participation", { p_session_id: s1.id, p_token_hash: h3 });
+      expect(resErr).toBeNull();
+      expect(resumedCode).toBe(s1.code);
+
+      // Complete s1 and finalize results
+      await admin().from("quiz_sessions").update({ status: "COMPLETED" }).eq("id", s1.id);
+      await admin().rpc("finalize_session_results", { p_session_id: s1.id });
+
+      // 2. Second session with showResults: false
+      const s2 = await createSession(host.id, quiz.id);
+      await admin().from("quiz_sessions").update({ settings: { maxParticipants: 100, showResults: false } }).eq("id", s2.id);
+      await admin().rpc("join_session", {
+        p_session_id: s2.id,
+        p_name: "PlayerOne",
+        p_normalized: "playerone",
+        p_token_hash: randomUUID(),
+        p_extra: {},
+        p_user_id: player.id,
+      });
+      await admin().from("quiz_sessions").update({ status: "COMPLETED" }).eq("id", s2.id);
+      await admin().rpc("finalize_session_results", { p_session_id: s2.id });
+
+      const { data: hist, error: hErr } = await client.rpc("my_participations");
+      expect(hErr).toBeNull();
+      expect(hist).toHaveLength(2);
+      const row1 = (hist as { session_id: string; rank: number | null; show_results: boolean }[]).find((r) => r.session_id === s1.id);
+      const row2 = (hist as { session_id: string; rank: number | null; show_results: boolean }[]).find((r) => r.session_id === s2.id);
+      expect(row1?.show_results).toBe(true);
+      expect(row1?.rank).toBe(1);
+      expect(row2?.show_results).toBe(false);
+      expect(row2?.rank).toBeNull();
+    } finally {
+      await cleanupUser(player.id);
+    }
   });
 });

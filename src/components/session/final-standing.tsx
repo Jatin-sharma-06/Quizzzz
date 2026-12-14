@@ -48,13 +48,27 @@ export function FinalStanding({ myName, showResults = true }: { myName: string; 
       {hidden ? (
         <p className="text-sm text-muted-foreground">Thanks for playing, {myName}. The host has kept final results private.</p>
       ) : me ? (
-        <div className="rounded-xl bg-primary/10 p-4">
-          <p className="text-sm text-muted-foreground">Your result, {myName}</p>
-          <p className="text-4xl font-bold">
-            #{me.rank} <span className="text-base font-medium text-muted-foreground">of {data?.players}</span>
-          </p>
-          <p className="mt-1 text-sm">
-            {me.score} points · {me.correct} correct · {me.incorrect} wrong · {me.unanswered} skipped
+        <div className="rounded-2xl border border-primary/25 bg-primary/10 p-5">
+          <p className="text-xs font-semibold uppercase tracking-wider text-primary">Your result · {myName}</p>
+          <div className="mt-4 grid grid-cols-3 gap-3 text-center">
+            <div className="rounded-xl bg-card p-3 shadow-sm">
+              <p className="text-xs text-muted-foreground">Rank</p>
+              <p className="mt-1 font-mono text-2xl font-bold">
+                #{me.rank}
+                <span className="text-xs font-normal text-muted-foreground">/{data?.players}</span>
+              </p>
+            </div>
+            <div className="rounded-xl bg-card p-3 shadow-sm">
+              <p className="text-xs text-muted-foreground">Points</p>
+              <p className="mt-1 font-mono text-2xl font-bold text-primary">{me.score}</p>
+            </div>
+            <div className="rounded-xl bg-card p-3 shadow-sm">
+              <p className="text-xs text-muted-foreground">Correct</p>
+              <p className="mt-1 font-mono text-2xl font-bold text-success">{me.correct}</p>
+            </div>
+          </div>
+          <p className="mt-3 text-xs text-muted-foreground">
+            {me.incorrect} wrong · {me.unanswered} skipped
           </p>
         </div>
       ) : failed ? (

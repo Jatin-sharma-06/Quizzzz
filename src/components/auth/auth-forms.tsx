@@ -100,6 +100,22 @@ export function SignupForm() {
 
   async function onSubmit(values: SignupInput) {
     try {
+      const apiRes = await fetch("/api/auth/signup", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(values),
+      });
+      const body = (await apiRes.json().catch(() => null)) as { ok?: boolean; fallback?: boolean; error?: string } | null;
+
+      if (!body?.fallback) {
+        if (!apiRes.ok || !body?.ok) {
+          return toast.error(body?.error ?? "Could not create the account. Try a different email.");
+        }
+        toast.success("Check your inbox to verify your email.");
+        router.replace("/login");
+        return;
+      }
+
       const { error } = await createSupabaseBrowserClient().auth.signUp({
         email: values.email,
         password: values.password,
@@ -149,6 +165,21 @@ export function ForgotForm() {
 
   async function onSubmit({ email }: { email: string }) {
     try {
+      const apiRes = await fetch("/api/auth/forgot-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      const body = (await apiRes.json().catch(() => null)) as { ok?: boolean; fallback?: boolean; error?: string } | null;
+
+      if (!body?.fallback) {
+        if (apiRes.status === 429 || apiRes.status === 400 || apiRes.status === 403) {
+          return toast.error(body?.error ?? "Could not process request.");
+        }
+        toast.success("If that email is registered, a reset link is on its way.");
+        return;
+      }
+
       const { error } = await createSupabaseBrowserClient().auth.resetPasswordForEmail(email, {
         redirectTo: `${publicEnv.NEXT_PUBLIC_APP_URL}/auth/callback?next=/reset-password`,
       });
