@@ -1,0 +1,818 @@
+{
+  "schema_version": 1,
+  "diagram_type": "erd",
+  "meta": {
+    "title": "Quizzzz Database Schema",
+    "output": ".archify/erd-quizzzz-20261214-153000/quizzzz-erd.html",
+    "quality_profile": "standard",
+    "repository": {
+      "url": "https://github.com/Jatin-sharma-06/Quizzzz.git",
+      "provider": "github",
+      "revision": "5272dfdfbd96f568b8b53502155b6d1294674be3"
+    }
+  },
+  "layout": {
+    "mode": "grid",
+    "gapX": 56,
+    "gapY": 36
+  },
+  "entities": [
+    {
+      "id": "profiles",
+      "label": "profiles",
+      "tag": "accounts",
+      "row": 0,
+      "col": 0,
+      "sources": [
+        {
+          "path": "supabase/migrations/20260101000001_schema.sql",
+          "line": 24,
+          "end_line": 39
+        }
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "email",
+          "type": "text"
+        },
+        {
+          "name": "display_name",
+          "type": "text"
+        },
+        {
+          "name": "role",
+          "type": "app_role"
+        },
+        {
+          "name": "status",
+          "type": "user_status"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz"
+        }
+      ],
+      "width": 240
+    },
+    {
+      "id": "audit_logs",
+      "label": "audit_logs",
+      "tag": "accounts",
+      "row": 1,
+      "col": 0,
+      "sources": [
+        {
+          "path": "supabase/migrations/20260101000001_schema.sql",
+          "line": 197,
+          "end_line": 207
+        }
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "key": "pk"
+        },
+        {
+          "name": "actor_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "profiles.id"
+        },
+        {
+          "name": "action",
+          "type": "text"
+        },
+        {
+          "name": "target_type",
+          "type": "text"
+        },
+        {
+          "name": "target_id",
+          "type": "text"
+        },
+        {
+          "name": "details",
+          "type": "jsonb"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        }
+      ],
+      "width": 220
+    },
+    {
+      "id": "quizzes",
+      "label": "quizzes",
+      "tag": "quiz content",
+      "row": 0,
+      "col": 1,
+      "sources": [
+        {
+          "path": "supabase/migrations/20260101000001_schema.sql",
+          "line": 51,
+          "end_line": 71
+        }
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "creator_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "profiles.id"
+        },
+        {
+          "name": "title",
+          "type": "text"
+        },
+        {
+          "name": "description",
+          "type": "text"
+        },
+        {
+          "name": "cover_image_url",
+          "type": "text"
+        },
+        {
+          "name": "category",
+          "type": "text"
+        },
+        {
+          "name": "difficulty",
+          "type": "quiz_difficulty"
+        },
+        {
+          "name": "instructions",
+          "type": "text"
+        },
+        {
+          "name": "visibility",
+          "type": "quiz_visibility"
+        },
+        {
+          "name": "status",
+          "type": "quiz_status"
+        },
+        {
+          "name": "settings",
+          "type": "jsonb"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz"
+        }
+      ],
+      "width": 240
+    },
+    {
+      "id": "questions",
+      "label": "questions",
+      "tag": "quiz content",
+      "row": 1,
+      "col": 1,
+      "sources": [
+        {
+          "path": "supabase/migrations/20260101000001_schema.sql",
+          "line": 74,
+          "end_line": 92
+        }
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "quiz_id",
+          "type": "uuid",
+          "key": [
+            "fk",
+            "uk"
+          ],
+          "references": "quizzes.id"
+        },
+        {
+          "name": "question_text",
+          "type": "text"
+        },
+        {
+          "name": "question_type",
+          "type": "text"
+        },
+        {
+          "name": "question_order",
+          "type": "int"
+        },
+        {
+          "name": "points",
+          "type": "int"
+        },
+        {
+          "name": "time_limit_seconds",
+          "type": "int"
+        },
+        {
+          "name": "explanation",
+          "type": "text"
+        },
+        {
+          "name": "image_url",
+          "type": "text"
+        },
+        {
+          "name": "is_active",
+          "type": "boolean"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamptz"
+        }
+      ],
+      "width": 250
+    },
+    {
+      "id": "question_answer_keys",
+      "label": "question_answer_keys",
+      "tag": "quiz content",
+      "row": 0,
+      "col": 2,
+      "sources": [
+        {
+          "path": "supabase/migrations/20260101000001_schema.sql",
+          "line": 105,
+          "end_line": 108
+        }
+      ],
+      "attributes": [
+        {
+          "name": "question_id",
+          "type": "uuid",
+          "key": [
+            "pk",
+            "fk"
+          ],
+          "references": "questions.id"
+        },
+        {
+          "name": "correct_option_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "question_options.id"
+        }
+      ],
+      "width": 230
+    },
+    {
+      "id": "question_options",
+      "label": "question_options",
+      "tag": "quiz content",
+      "row": 1,
+      "col": 2,
+      "sources": [
+        {
+          "path": "supabase/migrations/20260101000001_schema.sql",
+          "line": 94,
+          "end_line": 101
+        }
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "question_id",
+          "type": "uuid",
+          "key": [
+            "fk",
+            "uk"
+          ],
+          "references": "questions.id"
+        },
+        {
+          "name": "option_text",
+          "type": "text"
+        },
+        {
+          "name": "option_order",
+          "type": "int"
+        }
+      ],
+      "width": 220
+    },
+    {
+      "id": "session_events",
+      "label": "session_events",
+      "tag": "live sessions",
+      "row": 2,
+      "col": 0,
+      "sources": [
+        {
+          "path": "supabase/migrations/20260101000001_schema.sql",
+          "line": 186,
+          "end_line": 194
+        }
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "bigint",
+          "key": "pk"
+        },
+        {
+          "name": "session_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "quiz_sessions.id"
+        },
+        {
+          "name": "actor_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "profiles.id"
+        },
+        {
+          "name": "event_type",
+          "type": "text"
+        },
+        {
+          "name": "event_payload",
+          "type": "jsonb"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        }
+      ],
+      "width": 230
+    },
+    {
+      "id": "quiz_sessions",
+      "label": "quiz_sessions",
+      "tag": "live sessions",
+      "row": 2,
+      "col": 1,
+      "sources": [
+        {
+          "path": "supabase/migrations/20260101000001_schema.sql",
+          "line": 111,
+          "end_line": 133
+        }
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "quiz_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "quizzes.id"
+        },
+        {
+          "name": "host_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "profiles.id"
+        },
+        {
+          "name": "join_code",
+          "type": "text"
+        },
+        {
+          "name": "status",
+          "type": "session_status"
+        },
+        {
+          "name": "current_question_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "questions.id"
+        },
+        {
+          "name": "current_question_index",
+          "type": "int"
+        },
+        {
+          "name": "current_question_started_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "current_question_deadline",
+          "type": "timestamptz"
+        },
+        {
+          "name": "settings",
+          "type": "jsonb"
+        },
+        {
+          "name": "participant_count",
+          "type": "int"
+        },
+        {
+          "name": "paused_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "started_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "ended_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamptz"
+        }
+      ],
+      "width": 320
+    },
+    {
+      "id": "participants",
+      "label": "participants",
+      "tag": "live sessions",
+      "row": 2,
+      "col": 2,
+      "sources": [
+        {
+          "path": "supabase/migrations/20260101000001_schema.sql",
+          "line": 136,
+          "end_line": 149
+        },
+        {
+          "path": "supabase/migrations/20260101000009_participant_user_history.sql",
+          "line": 4,
+          "end_line": 14
+        }
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "session_id",
+          "type": "uuid",
+          "key": [
+            "fk",
+            "uk"
+          ],
+          "references": "quiz_sessions.id"
+        },
+        {
+          "name": "user_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "profiles.id"
+        },
+        {
+          "name": "display_name",
+          "type": "text"
+        },
+        {
+          "name": "normalized_display_name",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "extra_info",
+          "type": "jsonb"
+        },
+        {
+          "name": "participant_token_hash",
+          "type": "text",
+          "key": "uk"
+        },
+        {
+          "name": "status",
+          "type": "participant_status"
+        },
+        {
+          "name": "joined_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "last_seen_at",
+          "type": "timestamptz"
+        }
+      ],
+      "width": 260
+    },
+    {
+      "id": "participant_answers",
+      "label": "participant_answers",
+      "tag": "play data",
+      "row": 1,
+      "col": 3,
+      "sources": [
+        {
+          "path": "supabase/migrations/20260101000001_schema.sql",
+          "line": 152,
+          "end_line": 166
+        }
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "session_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "quiz_sessions.id"
+        },
+        {
+          "name": "participant_id",
+          "type": "uuid",
+          "key": [
+            "fk",
+            "uk"
+          ],
+          "references": "participants.id"
+        },
+        {
+          "name": "question_id",
+          "type": "uuid",
+          "key": [
+            "fk",
+            "uk"
+          ],
+          "references": "questions.id"
+        },
+        {
+          "name": "selected_option_id",
+          "type": "uuid",
+          "key": "fk",
+          "references": "question_options.id"
+        },
+        {
+          "name": "is_correct",
+          "type": "boolean"
+        },
+        {
+          "name": "points_awarded",
+          "type": "int"
+        },
+        {
+          "name": "submitted_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "response_time_ms",
+          "type": "int"
+        }
+      ],
+      "width": 260
+    },
+    {
+      "id": "quiz_results",
+      "label": "quiz_results",
+      "tag": "play data",
+      "row": 2,
+      "col": 3,
+      "sources": [
+        {
+          "path": "supabase/migrations/20260101000001_schema.sql",
+          "line": 169,
+          "end_line": 183
+        }
+      ],
+      "attributes": [
+        {
+          "name": "id",
+          "type": "uuid",
+          "key": "pk"
+        },
+        {
+          "name": "session_id",
+          "type": "uuid",
+          "key": [
+            "fk",
+            "uk"
+          ],
+          "references": "quiz_sessions.id"
+        },
+        {
+          "name": "participant_id",
+          "type": "uuid",
+          "key": [
+            "fk",
+            "uk"
+          ],
+          "references": "participants.id"
+        },
+        {
+          "name": "total_score",
+          "type": "int"
+        },
+        {
+          "name": "correct_answers",
+          "type": "int"
+        },
+        {
+          "name": "incorrect_answers",
+          "type": "int"
+        },
+        {
+          "name": "unanswered_questions",
+          "type": "int"
+        },
+        {
+          "name": "total_response_time_ms",
+          "type": "bigint"
+        },
+        {
+          "name": "final_answer_at",
+          "type": "timestamptz"
+        },
+        {
+          "name": "rank",
+          "type": "int"
+        },
+        {
+          "name": "completed_at",
+          "type": "timestamptz"
+        }
+      ],
+      "width": 290
+    }
+  ],
+  "relationships": [
+    {
+      "id": "profiles-quizzes",
+      "from": "profiles",
+      "to": "quizzes",
+      "label": "creates",
+      "fromCardinality": "one",
+      "toCardinality": "many"
+    },
+    {
+      "id": "quizzes-questions",
+      "from": "quizzes",
+      "to": "questions",
+      "label": "has",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "identifying": true
+    },
+    {
+      "id": "questions-options",
+      "from": "questions",
+      "to": "question_options",
+      "label": "offers",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "identifying": true
+    },
+    {
+      "id": "questions-keys",
+      "from": "questions",
+      "to": "question_answer_keys",
+      "label": "secret key",
+      "fromCardinality": "one",
+      "toCardinality": "one",
+      "identifying": true
+    },
+    {
+      "id": "options-keys",
+      "from": "question_options",
+      "to": "question_answer_keys",
+      "label": "is correct",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true,
+      "identifying": false,
+      "variant": "dashed"
+    },
+    {
+      "id": "quizzes-sessions",
+      "from": "quizzes",
+      "to": "quiz_sessions",
+      "label": "hosted as",
+      "fromCardinality": "one",
+      "toCardinality": "many"
+    },
+    {
+      "id": "profiles-sessions",
+      "from": "profiles",
+      "to": "quiz_sessions",
+      "label": "hosts",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "identifying": false,
+      "variant": "dashed"
+    },
+    {
+      "id": "sessions-participants",
+      "from": "quiz_sessions",
+      "to": "participants",
+      "label": "admits",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "identifying": true
+    },
+    {
+      "id": "participants-answers",
+      "from": "participants",
+      "to": "participant_answers",
+      "label": "submits",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "identifying": true
+    },
+    {
+      "id": "participants-results",
+      "from": "participants",
+      "to": "quiz_results",
+      "label": "ranked in",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "identifying": true
+    },
+    {
+      "id": "sessions-events",
+      "from": "quiz_sessions",
+      "to": "session_events",
+      "label": "logs",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "identifying": true
+    },
+    {
+      "id": "profiles-audit",
+      "from": "profiles",
+      "to": "audit_logs",
+      "label": "performs",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true,
+      "identifying": false,
+      "variant": "dashed"
+    },
+    {
+      "id": "profiles-participants",
+      "from": "profiles",
+      "to": "participants",
+      "label": "joins (optional)",
+      "fromCardinality": "one",
+      "toCardinality": "many",
+      "toOptional": true,
+      "identifying": false,
+      "variant": "dashed"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "Answer key isolation",
+      "items": [
+        "Correct option lives in question_answer_keys, not on questions",
+        "No participant-facing query can leak it",
+        "Cascade deletes follow quiz to questions to options"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Integrity constraints",
+      "items": [
+        "One answer per participant per question",
+        "One name per session after normalizing",
+        "Join code unique only among non-terminal sessions",
+        "Foreign keys for answers to session, question and option are omitted from lines for readability but listed in columns",
+        "profiles.id mirrors auth.users.id (cascade delete), which is outside this diagram",
+        "participants.user_id is nullable (guests) and unique per session when signed in"
+      ]
+    }
+  ]
+}

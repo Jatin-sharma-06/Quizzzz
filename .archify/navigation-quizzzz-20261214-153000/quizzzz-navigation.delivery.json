@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "7229ed72-6dcd-4403-8f57-1fbd07f83253",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "D:\\Quizzzz\\.archify\\navigation-quizzzz-20261214-153000\\candidate.json",
+  "output": "D:\\Quizzzz\\.archify\\navigation-quizzzz-20261214-153000\\quizzzz-navigation.html",
+  "specification": {
+    "sha256": "4c3d97055f82dc97b976efc61fb9c0d2bbb886a6497286bde62a924f528d33ca",
+    "bytes": 9709
+  },
+  "artifact": {
+    "sha256": "9b484b614595deb14c7894f549b65212e1ba07bdf324a136eda1763d69118d09",
+    "bytes": 976041
+  }
+}

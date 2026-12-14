@@ -1,0 +1,448 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Quizzzz page navigation: entry and exit of every page",
+    "quality_profile": "showcase",
+    "output": ".archify/navigation-quizzzz-20261214-153000/quizzzz-navigation.html",
+    "repository": {
+      "url": "https://github.com/Jatin-sharma-06/Quizzzz.git",
+      "provider": "github",
+      "revision": "5272dfdfbd96f568b8b53502155b6d1294674be3"
+    }
+  },
+  "lanes": [
+    {
+      "id": "recovery",
+      "label": "Password recovery and admin"
+    },
+    {
+      "id": "account",
+      "label": "Host account"
+    },
+    {
+      "id": "quizzes",
+      "label": "Host: quizzes"
+    },
+    {
+      "id": "sessions",
+      "label": "Host: live sessions"
+    },
+    {
+      "id": "player",
+      "label": "Player (guest or signed in)"
+    },
+    {
+      "id": "guards",
+      "label": "Server guards",
+      "variant": "exception"
+    }
+  ],
+  "mainPath": [
+    "home",
+    "signup",
+    "login",
+    "dashboard",
+    "quizzes",
+    "editor",
+    "room"
+  ],
+  "nodes": [
+    {
+      "id": "forgot",
+      "lane": "recovery",
+      "col": 2,
+      "type": "frontend",
+      "label": "/forgot-password",
+      "sublabel": "Back to sign in"
+    },
+    {
+      "id": "reset",
+      "lane": "recovery",
+      "col": 3,
+      "type": "frontend",
+      "label": "/reset-password",
+      "sublabel": "Request a new link"
+    },
+    {
+      "id": "admin",
+      "lane": "recovery",
+      "col": 4,
+      "type": "security",
+      "label": "/mymamji",
+      "sublabel": "admin only"
+    },
+    {
+      "id": "home",
+      "lane": "account",
+      "col": 0,
+      "type": "external",
+      "label": "/ Home",
+      "sublabel": "Join or Host"
+    },
+    {
+      "id": "signup",
+      "lane": "account",
+      "col": 1,
+      "type": "frontend",
+      "label": "/signup",
+      "sublabel": "Already registered?"
+    },
+    {
+      "id": "login",
+      "lane": "account",
+      "col": 2,
+      "type": "frontend",
+      "label": "/login",
+      "sublabel": "Sign in"
+    },
+    {
+      "id": "dashboard",
+      "lane": "account",
+      "col": 3,
+      "type": "frontend",
+      "label": "/dashboard",
+      "sublabel": "hub, Sign out"
+    },
+    {
+      "id": "newquiz",
+      "lane": "quizzes",
+      "col": 2,
+      "type": "frontend",
+      "label": "/quizzes/new",
+      "sublabel": "Back: My quizzes"
+    },
+    {
+      "id": "quizzes",
+      "lane": "quizzes",
+      "col": 3,
+      "type": "frontend",
+      "label": "/quizzes",
+      "sublabel": "Back: Dashboard"
+    },
+    {
+      "id": "editor",
+      "lane": "quizzes",
+      "col": 4,
+      "type": "frontend",
+      "label": "/quizzes/[id]",
+      "sublabel": "Back: My quizzes"
+    },
+    {
+      "id": "preview",
+      "lane": "quizzes",
+      "col": 5,
+      "type": "frontend",
+      "label": "/quizzes/[id]/preview",
+      "sublabel": "Back to editor",
+      "width": 150
+    },
+    {
+      "id": "sessionslist",
+      "lane": "sessions",
+      "col": 3,
+      "type": "frontend",
+      "label": "/sessions",
+      "sublabel": "Back: Dashboard"
+    },
+    {
+      "id": "room",
+      "lane": "sessions",
+      "col": 4,
+      "type": "frontend",
+      "label": "/sessions/[id]",
+      "sublabel": "lobby, live, results",
+      "tag": "host room"
+    },
+    {
+      "id": "join",
+      "lane": "player",
+      "col": 0,
+      "type": "frontend",
+      "label": "/join",
+      "sublabel": "Back: Home"
+    },
+    {
+      "id": "lobby",
+      "lane": "player",
+      "col": 1,
+      "type": "frontend",
+      "label": "/play/[code]",
+      "sublabel": "waiting lobby"
+    },
+    {
+      "id": "question",
+      "lane": "player",
+      "col": 2,
+      "type": "frontend",
+      "label": "Question screen",
+      "sublabel": "answer, reveal"
+    },
+    {
+      "id": "final",
+      "lane": "player",
+      "col": 3,
+      "type": "frontend",
+      "label": "Final standing",
+      "sublabel": "Join another, Home"
+    },
+    {
+      "id": "cancelled",
+      "lane": "player",
+      "col": 4,
+      "type": "frontend",
+      "label": "Quiz cancelled",
+      "sublabel": "Join another, Home"
+    },
+    {
+      "id": "leave",
+      "lane": "guards",
+      "col": 0,
+      "type": "backend",
+      "label": "Leave quiz",
+      "sublabel": "any play screen, confirms",
+      "tag": "really leaves"
+    },
+    {
+      "id": "joinguard",
+      "lane": "guards",
+      "col": 1,
+      "type": "security",
+      "label": "/join: still in quiz?",
+      "sublabel": "redirect to /play",
+      "tag": "no dead end"
+    },
+    {
+      "id": "profile",
+      "lane": "account",
+      "col": 4,
+      "type": "frontend",
+      "label": "/profile",
+      "sublabel": "display name, stats",
+      "sources": [
+        {
+          "path": "src/app/profile/page.tsx",
+          "line": 16,
+          "end_line": 35
+        }
+      ]
+    },
+    {
+      "id": "history",
+      "lane": "player",
+      "col": 5,
+      "type": "frontend",
+      "label": "/history",
+      "sublabel": "scores, resume",
+      "sources": [
+        {
+          "path": "src/app/history/page.tsx",
+          "line": 23,
+          "end_line": 40
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "home-signup",
+      "from": "home",
+      "to": "signup",
+      "label": "Host a quiz",
+      "variant": "emphasis"
+    },
+    {
+      "id": "signup-login",
+      "from": "signup",
+      "to": "login",
+      "label": "replace",
+      "variant": "emphasis"
+    },
+    {
+      "id": "login-dashboard",
+      "from": "login",
+      "to": "dashboard",
+      "label": "replace",
+      "variant": "emphasis"
+    },
+    {
+      "id": "dashboard-quizzes",
+      "from": "dashboard",
+      "to": "quizzes",
+      "label": "My quizzes",
+      "variant": "emphasis"
+    },
+    {
+      "id": "quizzes-editor",
+      "from": "quizzes",
+      "to": "editor",
+      "label": "Open",
+      "variant": "emphasis"
+    },
+    {
+      "id": "editor-room",
+      "from": "editor",
+      "to": "room",
+      "label": "Host live (push)",
+      "variant": "emphasis"
+    },
+    {
+      "id": "login-forgot",
+      "from": "login",
+      "to": "forgot",
+      "label": "Forgot?"
+    },
+    {
+      "id": "forgot-reset",
+      "from": "forgot",
+      "to": "reset",
+      "label": "email link"
+    },
+    {
+      "id": "reset-dashboard",
+      "from": "reset",
+      "to": "dashboard",
+      "label": "replace",
+      "role": "return"
+    },
+    {
+      "id": "dashboard-admin",
+      "from": "dashboard",
+      "to": "admin",
+      "label": "admins",
+      "variant": "security"
+    },
+    {
+      "id": "quizzes-new",
+      "from": "quizzes",
+      "to": "newquiz",
+      "label": "New quiz",
+      "role": "branch"
+    },
+    {
+      "id": "editor-preview",
+      "from": "editor",
+      "to": "preview",
+      "label": "Preview"
+    },
+    {
+      "id": "dashboard-sessions",
+      "from": "dashboard",
+      "to": "sessionslist",
+      "label": "My sessions"
+    },
+    {
+      "id": "sessions-room",
+      "from": "sessionslist",
+      "to": "room",
+      "label": "Open"
+    },
+    {
+      "id": "room-editor",
+      "from": "room",
+      "to": "editor",
+      "label": "cancelled: replace",
+      "variant": "dashed",
+      "role": "return"
+    },
+    {
+      "id": "home-join",
+      "from": "home",
+      "to": "join",
+      "label": "Join with a code"
+    },
+    {
+      "id": "join-lobby",
+      "from": "join",
+      "to": "lobby",
+      "label": "joined: replace",
+      "variant": "emphasis"
+    },
+    {
+      "id": "lobby-question",
+      "from": "lobby",
+      "to": "question",
+      "label": "host starts",
+      "variant": "emphasis"
+    },
+    {
+      "id": "question-final",
+      "from": "question",
+      "to": "final",
+      "label": "quiz ends",
+      "variant": "emphasis"
+    },
+    {
+      "id": "lobby-cancelled",
+      "from": "lobby",
+      "to": "cancelled",
+      "label": "host cancels or 24h",
+      "variant": "security",
+      "role": "branch"
+    },
+    {
+      "id": "lobby-leave",
+      "from": "question",
+      "to": "leave",
+      "label": "Leave quiz (header)",
+      "variant": "dashed",
+      "role": "branch"
+    },
+    {
+      "id": "leave-join",
+      "from": "leave",
+      "to": "join",
+      "label": "replace",
+      "variant": "dashed",
+      "role": "return"
+    },
+    {
+      "id": "guard-lobby",
+      "from": "joinguard",
+      "to": "lobby",
+      "label": "active player: redirect",
+      "variant": "security",
+      "toSide": "bottom"
+    },
+    {
+      "id": "dashboard-profile",
+      "from": "dashboard",
+      "to": "profile",
+      "label": "View profile"
+    },
+    {
+      "id": "dashboard-history",
+      "from": "dashboard",
+      "to": "history",
+      "label": "Quiz history"
+    },
+    {
+      "id": "history-lobby",
+      "from": "history",
+      "to": "lobby",
+      "label": "Resume",
+      "variant": "dashed",
+      "role": "return"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "Guards",
+      "items": [
+        "Middleware sends signed-out visitors from /dashboard, /quizzes, /sessions, /profile, /history, /mymamji to /login",
+        "Private pages and /play send Cache-Control no-store, so Back after sign-out shows nothing",
+        "/play redirects removed or left players to /join; /join redirects active players back into their open quiz"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Back-button fixes",
+      "items": [
+        "Join, create quiz (new quiz opens its editor), delete quiz and cancel session use replace, so Back never lands on a dead page",
+        "Leave quiz now really leaves: seat and name freed, cookie cleared",
+        "Every end screen and auth page now has an exit link"
+      ]
+    }
+  ]
+}

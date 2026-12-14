@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "dataflow",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\Quizzzz\\.archify\\dataflow-scoring-quizzzz-20261214-153000\\candidate.json",
+    "sha256": "9400ebd6fdf73c371c9a3ed74334456312884357d9924eaf1eae527259ec74eb",
+    "bytes": 7495
+  },
+  "artifact": {
+    "path": "D:\\Quizzzz\\.archify\\dataflow-scoring-quizzzz-20261214-153000\\quizzzz-scoring-dataflow.html",
+    "sha256": "e758c1ce26a71c1a136fb2990d3711fcaca2c4ecbb1346ac16c31df7e0e82257",
+    "bytes": 950304
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\Quizzzz\\.archify\\dataflow-scoring-quizzzz-20261214-153000\\quizzzz-scoring-dataflow.finalize.json",
+    "summaryReceipt": "D:\\Quizzzz\\.archify\\dataflow-scoring-quizzzz-20261214-153000\\quizzzz-scoring-dataflow.finalize-summary.json",
+    "browserCheckReceipt": "D:\\Quizzzz\\.archify\\dataflow-scoring-quizzzz-20261214-153000\\quizzzz-scoring-dataflow.browser-check.json"
+  },
+  "repositoryReferences": {
+    "status": "verified",
+    "revision": "5272dfdfbd96f568b8b53502155b6d1294674be3",
+    "count": 13
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.5",
+    "availableVersion": "3.3.5",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-14T10:00:16.933Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 3469,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

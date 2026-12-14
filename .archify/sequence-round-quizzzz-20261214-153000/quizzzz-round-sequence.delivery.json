@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "95aaeabd-3ff1-4dfa-afa3-71cdb11cbf83",
+  "status": "current",
+  "command": "deliver",
+  "type": "sequence",
+  "input": "D:\\Quizzzz\\.archify\\sequence-round-quizzzz-20261214-153000\\candidate.json",
+  "output": "D:\\Quizzzz\\.archify\\sequence-round-quizzzz-20261214-153000\\quizzzz-round-sequence.html",
+  "specification": {
+    "sha256": "bb948f0b00b186b1e8795bc2a6efce536d09cc1ded0a198025e7a4243d160315",
+    "bytes": 6794
+  },
+  "artifact": {
+    "sha256": "72bfe547faeaefb46d68f1882dfc110751a30956a0f9e6aa53c5aa85e5e3424a",
+    "bytes": 947363
+  }
+}

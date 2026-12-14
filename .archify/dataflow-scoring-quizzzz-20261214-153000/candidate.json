@@ -1,0 +1,350 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Answer Scoring and Leaderboard Data Flow",
+    "output": ".archify/dataflow-scoring-quizzzz-20261214-153000/quizzzz-scoring-dataflow.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/Jatin-sharma-06/Quizzzz.git",
+      "provider": "github",
+      "revision": "5272dfdfbd96f568b8b53502155b6d1294674be3"
+    }
+  },
+  "stages": [
+    {
+      "label": "Input"
+    },
+    {
+      "label": "Validate"
+    },
+    {
+      "label": "Score + store"
+    },
+    {
+      "label": "Close + rank"
+    },
+    {
+      "label": "Output"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "player",
+      "type": "external",
+      "label": "Player",
+      "sublabel": "questionId + optionId",
+      "stage": 0,
+      "row": 1
+    },
+    {
+      "id": "cur",
+      "type": "database",
+      "label": "Current question",
+      "sublabel": "Redis, has answer key",
+      "stage": 1,
+      "row": 0,
+      "sources": [
+        {
+          "path": "src/server/services/engine-service.ts",
+          "line": 98,
+          "end_line": 100
+        }
+      ]
+    },
+    {
+      "id": "validate",
+      "type": "backend",
+      "label": "Validate",
+      "sublabel": "clock, grace, option",
+      "stage": 1,
+      "row": 1,
+      "sources": [
+        {
+          "path": "src/server/services/answer-service.ts",
+          "line": 17,
+          "end_line": 27
+        }
+      ]
+    },
+    {
+      "id": "dedupe",
+      "type": "database",
+      "label": "Dedupe marker",
+      "sublabel": "Redis SET NX",
+      "stage": 1,
+      "row": 2,
+      "sources": [
+        {
+          "path": "src/server/redis/keys.ts",
+          "line": 5,
+          "end_line": 6
+        }
+      ]
+    },
+    {
+      "id": "score",
+      "type": "backend",
+      "label": "Score answer",
+      "sublabel": "points, response ms",
+      "stage": 2,
+      "row": 1,
+      "sources": [
+        {
+          "path": "src/server/services/answer-service.ts",
+          "line": 29,
+          "end_line": 41
+        }
+      ]
+    },
+    {
+      "id": "answers",
+      "type": "database",
+      "label": "participant_answers",
+      "sublabel": "unique per question",
+      "stage": 2,
+      "row": 0,
+      "sources": [
+        {
+          "path": "supabase/migrations/20260101000001_schema.sql",
+          "line": 152,
+          "end_line": 166
+        }
+      ]
+    },
+    {
+      "id": "count",
+      "type": "database",
+      "label": "Answer counter",
+      "sublabel": "Redis, host-only",
+      "stage": 2,
+      "row": 2,
+      "sources": [
+        {
+          "path": "src/server/services/engine-service.ts",
+          "line": 423,
+          "end_line": 428
+        }
+      ]
+    },
+    {
+      "id": "closer",
+      "type": "messagebus",
+      "label": "Close trigger",
+      "sublabel": "QStash, host, sync",
+      "stage": 3,
+      "row": 0,
+      "sources": [
+        {
+          "path": "src/server/services/engine-service.ts",
+          "line": 230,
+          "end_line": 240
+        }
+      ]
+    },
+    {
+      "id": "standings",
+      "type": "backend",
+      "label": "Standings RPC",
+      "sublabel": "rank() over score",
+      "stage": 3,
+      "row": 1,
+      "sources": [
+        {
+          "path": "supabase/migrations/20260101000006_standings_fn.sql",
+          "line": 1,
+          "end_line": 24
+        }
+      ]
+    },
+    {
+      "id": "board",
+      "type": "database",
+      "label": "Board cache",
+      "sublabel": "top 10 + own lines",
+      "stage": 3,
+      "row": 2,
+      "sources": [
+        {
+          "path": "src/server/services/standings-service.ts",
+          "line": 16,
+          "end_line": 37
+        }
+      ]
+    },
+    {
+      "id": "reveal",
+      "type": "cloud",
+      "label": "Ably reveal",
+      "sublabel": "counts + top 10 (+explanation)",
+      "stage": 4,
+      "row": 1,
+      "sources": [
+        {
+          "path": "src/server/services/engine-service.ts",
+          "line": 145,
+          "end_line": 159
+        }
+      ]
+    },
+    {
+      "id": "mine",
+      "type": "frontend",
+      "label": "My standing",
+      "sublabel": "/api/standing (respects rules)",
+      "stage": 4,
+      "row": 2,
+      "sources": [
+        {
+          "path": "src/app/api/standing/route.ts",
+          "line": 16,
+          "end_line": 35
+        }
+      ]
+    },
+    {
+      "id": "finalize",
+      "type": "backend",
+      "label": "Finalize results",
+      "sublabel": "one DB transaction",
+      "stage": 3,
+      "row": 3,
+      "sources": [
+        {
+          "path": "supabase/migrations/20260101000003_results_fn.sql",
+          "line": 1,
+          "end_line": 47
+        }
+      ]
+    },
+    {
+      "id": "results",
+      "type": "database",
+      "label": "quiz_results",
+      "sublabel": "final ranks",
+      "stage": 4,
+      "row": 3,
+      "sources": [
+        {
+          "path": "src/server/services/standings-service.ts",
+          "line": 73,
+          "end_line": 88
+        }
+      ]
+    }
+  ],
+  "flows": [
+    {
+      "id": "f-answer",
+      "from": "player",
+      "to": "validate",
+      "label": "answer",
+      "variant": "emphasis"
+    },
+    {
+      "id": "f-cur",
+      "from": "cur",
+      "to": "validate",
+      "label": "key + deadline",
+      "variant": "security"
+    },
+    {
+      "id": "f-dedupe",
+      "from": "validate",
+      "to": "dedupe",
+      "label": "first answer?",
+      "variant": "security"
+    },
+    {
+      "id": "f-score",
+      "from": "dedupe",
+      "to": "score",
+      "label": "new only",
+      "variant": "default"
+    },
+    {
+      "id": "f-insert",
+      "from": "score",
+      "to": "answers",
+      "label": "insert row",
+      "variant": "emphasis"
+    },
+    {
+      "id": "f-count",
+      "from": "score",
+      "to": "count",
+      "label": "INCR",
+      "variant": "dashed"
+    },
+    {
+      "id": "f-answers-standings",
+      "from": "answers",
+      "to": "standings",
+      "label": "all answers",
+      "variant": "default"
+    },
+    {
+      "id": "f-close",
+      "from": "closer",
+      "to": "standings",
+      "label": "deadline passed",
+      "variant": "dashed"
+    },
+    {
+      "id": "f-board",
+      "from": "standings",
+      "to": "board",
+      "label": "snapshot",
+      "variant": "default"
+    },
+    {
+      "id": "f-reveal",
+      "from": "board",
+      "to": "reveal",
+      "label": "top 10",
+      "variant": "emphasis"
+    },
+    {
+      "id": "f-mine",
+      "from": "board",
+      "to": "mine",
+      "label": "own rank",
+      "variant": "default"
+    },
+    {
+      "id": "f-end",
+      "from": "answers",
+      "to": "finalize",
+      "label": "on quiz end",
+      "variant": "dashed"
+    },
+    {
+      "id": "f-results",
+      "from": "finalize",
+      "to": "results",
+      "label": "final ranks",
+      "variant": "emphasis"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Ranking rule",
+      "items": [
+        "Score desc, then correct answers desc",
+        "Then total time of correct answers asc",
+        "Then time of final correct answer; ties share a rank"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "No peeking",
+      "items": [
+        "Players only see their own standing after a question closes",
+        "Correctness is never sent in the answer response",
+        "Board snapshot is computed once and cached per question",
+        "end_only hides mid-quiz ranks; showResults=false hides final ranks"
+      ]
+    }
+  ]
+}

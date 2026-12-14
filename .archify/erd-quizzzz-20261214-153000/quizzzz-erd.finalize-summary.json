@@ -1,0 +1,107 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "erd",
+  "quality": "standard",
+  "specification": {
+    "path": "D:\\Quizzzz\\.archify\\erd-quizzzz-20261214-153000\\candidate.json",
+    "sha256": "355761fb6346333b5c4114dfe7316c07a350de27047920e4c363804bed5f1797",
+    "bytes": 17909
+  },
+  "artifact": {
+    "path": "D:\\Quizzzz\\.archify\\erd-quizzzz-20261214-153000\\quizzzz-erd.html",
+    "sha256": "37b8f3bab11ecf1f9c9075bc8f6c0d34744b86efcea6f6a53b9d9e9409696cc5",
+    "bytes": 1011899
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\Quizzzz\\.archify\\erd-quizzzz-20261214-153000\\quizzzz-erd.finalize.json",
+    "summaryReceipt": "D:\\Quizzzz\\.archify\\erd-quizzzz-20261214-153000\\quizzzz-erd.finalize-summary.json",
+    "browserCheckReceipt": "D:\\Quizzzz\\.archify\\erd-quizzzz-20261214-153000\\quizzzz-erd.browser-check.json"
+  },
+  "repositoryReferences": {
+    "status": "verified",
+    "revision": "5272dfdfbd96f568b8b53502155b6d1294674be3",
+    "count": 12
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.5",
+    "availableVersion": "3.3.5",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-14T10:00:16.933Z",
+    "source": "network",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 4548,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  },
+  "visualReviewRecommendation": {
+    "action": "inspect-route-readability",
+    "signals": {
+      "routesOverSuggestedBends": 2,
+      "routesOverSuggestedStretch": 1
+    },
+    "reason": "Automated gates passed, but crossings or detours still need perceptual review before claiming visual quality.",
+    "affectedRoutes": {
+      "crossings": [],
+      "detours": [
+        {
+          "relationship": {
+            "id": "quizzes-sessions",
+            "from": "quizzes",
+            "to": "quiz_sessions",
+            "label": "hosted as",
+            "collectionIndex": 5,
+            "artifactIndex": 6
+          },
+          "bends": 3,
+          "stretch": 1.08,
+          "directCorridorBlockers": [
+            {
+              "id": "questions",
+              "label": "questions",
+              "box": [
+                413,
+                372,
+                250,
+                276
+              ]
+            }
+          ]
+        },
+        {
+          "relationship": {
+            "id": "profiles-participants",
+            "from": "profiles",
+            "to": "participants",
+            "label": "joins (optional)",
+            "collectionIndex": 12,
+            "artifactIndex": 13
+          },
+          "bends": 6,
+          "stretch": 1.808
+        }
+      ],
+      "truncated": false
+    },
+    "repair": "Advisory only: this mode places or routes these relationships itself. Report them; do not remove relationships or meaning to reduce crossings."
+  }
+}

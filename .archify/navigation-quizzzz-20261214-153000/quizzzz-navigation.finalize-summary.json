@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "workflow",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\Quizzzz\\.archify\\navigation-quizzzz-20261214-153000\\candidate.json",
+    "sha256": "4c3d97055f82dc97b976efc61fb9c0d2bbb886a6497286bde62a924f528d33ca",
+    "bytes": 9709
+  },
+  "artifact": {
+    "path": "D:\\Quizzzz\\.archify\\navigation-quizzzz-20261214-153000\\quizzzz-navigation.html",
+    "sha256": "9b484b614595deb14c7894f549b65212e1ba07bdf324a136eda1763d69118d09",
+    "bytes": 976041
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\Quizzzz\\.archify\\navigation-quizzzz-20261214-153000\\quizzzz-navigation.finalize.json",
+    "summaryReceipt": "D:\\Quizzzz\\.archify\\navigation-quizzzz-20261214-153000\\quizzzz-navigation.finalize-summary.json",
+    "browserCheckReceipt": "D:\\Quizzzz\\.archify\\navigation-quizzzz-20261214-153000\\quizzzz-navigation.browser-check.json"
+  },
+  "repositoryReferences": {
+    "status": "verified",
+    "revision": "5272dfdfbd96f568b8b53502155b6d1294674be3",
+    "count": 2
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.5",
+    "availableVersion": "3.3.5",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-14T10:00:16.933Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 5113,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}

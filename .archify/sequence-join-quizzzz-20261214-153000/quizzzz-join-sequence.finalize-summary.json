@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "ok": true,
+  "command": "finalize",
+  "status": "pass",
+  "type": "sequence",
+  "quality": "showcase",
+  "specification": {
+    "path": "D:\\Quizzzz\\.archify\\sequence-join-quizzzz-20261214-153000\\candidate.json",
+    "sha256": "9507aaf3b2cd3976b5c4e219de0a2a361df8cc22ddfe7540057f51986278fef3",
+    "bytes": 4573
+  },
+  "artifact": {
+    "path": "D:\\Quizzzz\\.archify\\sequence-join-quizzzz-20261214-153000\\quizzzz-join-sequence.html",
+    "sha256": "9f7d5ac40df768a94fda25f7d4eced682e0fddafb4f12c4be11bf36e4e6f3633",
+    "bytes": 936918
+  },
+  "gates": {
+    "validate": "pass",
+    "deliver": "pass",
+    "check": "pass",
+    "browser-check": "pass"
+  },
+  "diagnostics": [],
+  "diagnosticSummary": {
+    "total": 0,
+    "shown": 0,
+    "truncated": false
+  },
+  "evidence": {
+    "receipt": "D:\\Quizzzz\\.archify\\sequence-join-quizzzz-20261214-153000\\quizzzz-join-sequence.finalize.json",
+    "summaryReceipt": "D:\\Quizzzz\\.archify\\sequence-join-quizzzz-20261214-153000\\quizzzz-join-sequence.finalize-summary.json",
+    "browserCheckReceipt": "D:\\Quizzzz\\.archify\\sequence-join-quizzzz-20261214-153000\\quizzzz-join-sequence.browser-check.json"
+  },
+  "repositoryReferences": {
+    "status": "verified",
+    "revision": "5272dfdfbd96f568b8b53502155b6d1294674be3",
+    "count": 7
+  },
+  "update": {
+    "status": "current",
+    "installedVersion": "3.3.5",
+    "availableVersion": "3.3.5",
+    "releaseNotes": null,
+    "checkedAt": "2026-12-14T10:00:16.933Z",
+    "source": "cache",
+    "noticeRequired": false,
+    "noticeText": null
+  },
+  "visualReview": "not-requested",
+  "durationMs": 3551,
+  "browserCheck": {
+    "requested": true,
+    "ran": true
+  }
+}
