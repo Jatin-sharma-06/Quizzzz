@@ -61,18 +61,19 @@ export function LoginForm() {
 
   async function onSubmit(values: LoginInput) {
     try {
-      const { error } = await createSupabaseBrowserClient().auth.signInWithPassword(values);
-      if (error) {
-        return toast.error(
-          isNetworkAuthError(error)
-            ? "Could not reach the authentication server. Check your internet connection or Supabase project status."
-            : "Invalid email or password, or email not verified.",
-        );
+      const res = await fetch("/api/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(values),
+      });
+      const body = (await res.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
+      if (!res.ok || !body?.ok) {
+        return toast.error(body?.error ?? "Invalid email or password.");
       }
       router.replace(safeNext(params.get("next")));
       router.refresh();
     } catch {
-      toast.error("Could not reach the authentication server. Check your internet connection or Supabase project status.");
+      toast.error("Could not reach the server. Check your internet connection and try again.");
     }
   }
 
