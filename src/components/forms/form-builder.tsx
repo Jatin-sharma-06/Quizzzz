@@ -32,12 +32,12 @@ type EditableField = {
 };
 
 const TYPE_LABELS: Record<FieldType, string> = {
-  single_choice: "Single choice (poll)",
-  multiple_choice: "Multiple choice (checkboxes)",
-  dropdown: "Dropdown",
+  single_choice: "Radio buttons (single choice)",
+  multiple_choice: "Checkboxes (multiple choice)",
+  dropdown: "Picklist / Dropdown",
   short_text: "Short text",
-  long_text: "Long text",
-  rating: "Rating (1–5)",
+  long_text: "Rich text / Long answer",
+  rating: "Rating (1–5 stars)",
 };
 
 export function FormBuilder({ form, shareUrl }: { form: FormWithFields; shareUrl: string }) {

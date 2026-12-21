@@ -40,6 +40,12 @@ export const formMetaSchema = z.object({
 
 export type FormMetaInput = z.infer<typeof formMetaSchema>;
 
+export const createFormSchema = formMetaSchema.extend({
+  options: z.array(z.string().trim().min(1).max(160)).max(20).optional(),
+});
+
+export type CreateFormInput = z.infer<typeof createFormSchema>;
+
 export const formFieldInputSchema = z
   .object({
     id: z.string().uuid().optional(),

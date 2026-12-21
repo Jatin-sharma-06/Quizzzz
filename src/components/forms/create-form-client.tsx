@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { BarChart3, ClipboardList } from "lucide-react";
+import { AlertCircle, BarChart3, ClipboardList, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,28 +17,44 @@ export function CreateFormClient() {
   const [kind, setKind] = useState<FormKind>("poll");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
+  const [options, setOptions] = useState<string[]>(["", ""]);
   const [requireLogin, setRequireLogin] = useState(false);
   const [allowMultipleResponses, setAllowMultipleResponses] = useState(false);
   const [showResultsAfterSubmit, setShowResultsAfterSubmit] = useState(true);
+  const [error, setError] = useState("");
   const [pending, start] = useTransition();
 
   function selectKind(next: FormKind) {
     setKind(next);
     setShowResultsAfterSubmit(next === "poll");
+    setError("");
   }
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
+    setError("");
+    const cleanedOptions = options.map((o) => o.trim()).filter(Boolean);
+    if (kind === "poll" && cleanedOptions.length < 2) {
+      setError("Add at least 2 poll options.");
+      return;
+    }
+    if (kind === "poll" && new Set(cleanedOptions.map((o) => o.toLowerCase())).size !== cleanedOptions.length) {
+      setError("Poll options must be unique.");
+      return;
+    }
+
     start(async () => {
       const res = await createFormAction({
         kind,
         title,
         description,
+        options: kind === "poll" ? cleanedOptions : undefined,
         requireLogin,
         allowMultipleResponses,
         showResultsAfterSubmit,
       });
       if (!res.ok) {
+        setError(res.error);
         toast.error(res.error);
         return;
       }
@@ -52,8 +68,13 @@ export function CreateFormClient() {
       <div className="grid gap-3 sm:grid-cols-2">
         {(
           [
-            { id: "poll" as const, icon: BarChart3, title: "Quick Poll", desc: "Fast voting with live percentage bars after submission." },
-            { id: "form" as const, icon: ClipboardList, title: "Survey / Form", desc: "Google-Forms-style questions, ratings, dropdowns, and text answers." },
+            { id: "poll" as const, icon: BarChart3, title: "Quick Poll", desc: "Fast voting with options and live percentage bars." },
+            {
+              id: "form" as const,
+              icon: ClipboardList,
+              title: "Survey / Form",
+              desc: "Radio buttons, checkboxes, picklists, ratings, and rich long-text answers.",
+            },
           ] as const
         ).map(({ id, icon: Icon, title: label, desc }) => (
           <button
@@ -74,7 +95,7 @@ export function CreateFormClient() {
         ))}
       </div>
 
-      <Field label="Title">
+      <Field label={kind === "poll" ? "Poll question" : "Form title"}>
         <Input
           value={title}
           onChange={(e) => setTitle(e.target.value)}
@@ -84,12 +105,55 @@ export function CreateFormClient() {
         />
       </Field>
 
+      {kind === "poll" && (
+        <div className="space-y-2.5 rounded-2xl border border-border bg-background/50 p-4">
+          <div className="flex items-center justify-between">
+            <p className="text-sm font-medium">Poll options</p>
+            <span className="text-xs text-muted-foreground">Min 2 · Max 20</span>
+          </div>
+          {options.map((opt, idx) => (
+            <div key={idx} className="flex items-center gap-2">
+              <Input
+                value={opt}
+                onChange={(e) => {
+                  const next = [...options];
+                  next[idx] = e.target.value;
+                  setOptions(next);
+                }}
+                placeholder={`Option ${idx + 1}`}
+                maxLength={160}
+                required
+              />
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                disabled={options.length <= 2}
+                onClick={() => setOptions((list) => list.filter((_, i) => i !== idx))}
+                aria-label={`Remove option ${idx + 1}`}
+              >
+                <Trash2 className="size-4 text-muted-foreground" />
+              </Button>
+            </div>
+          ))}
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={options.length >= 20}
+            onClick={() => setOptions((list) => [...list, ""])}
+          >
+            <Plus className="size-3.5" /> Add option
+          </Button>
+        </div>
+      )}
+
       <Field label="Description (optional)">
         <Textarea
           value={description}
           onChange={(e) => setDescription(e.target.value)}
           maxLength={1000}
-          placeholder="Add context or instructions for voters."
+          placeholder="Add context, links, or instructions for voters."
         />
       </Field>
 
@@ -126,6 +190,13 @@ export function CreateFormClient() {
           />
         </label>
       </div>
+
+      {error && (
+        <div role="alert" className="flex items-start gap-2 rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive">
+          <AlertCircle className="mt-0.5 size-4 shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
 
       <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={pending}>
         {pending ? "Creating…" : kind === "poll" ? "Create poll" : "Create form"}

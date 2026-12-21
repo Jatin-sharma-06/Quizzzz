@@ -144,3 +144,10 @@ end $$;
 
 revoke execute on function public.submit_form_response(uuid, uuid, text, jsonb) from public, anon, authenticated;
 grant execute on function public.submit_form_response(uuid, uuid, text, jsonb) to service_role;
+
+grant select, insert, update, delete on public.forms to authenticated, service_role;
+grant select, insert, update, delete on public.form_fields to authenticated, service_role;
+grant select on public.form_responses to authenticated;
+grant select on public.form_answers to authenticated;
+grant select, insert, update, delete on public.form_responses to service_role;
+grant select, insert, update, delete on public.form_answers to service_role;

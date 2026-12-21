@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireUser } from "@/server/auth/session";
-import { formFieldInputSchema, formMetaSchema, formStatusSchema } from "@/lib/validation/form";
+import { createFormSchema, formFieldInputSchema, formMetaSchema, formStatusSchema } from "@/lib/validation/form";
 import { uuidSchema } from "@/lib/validation/quiz";
 import {
   createForm,
@@ -17,7 +17,7 @@ const fieldsPayloadSchema = z.array(formFieldInputSchema).min(1, "Add at least o
 
 export async function createFormAction(input: unknown) {
   const user = await requireUser();
-  const parsed = formMetaSchema.safeParse(input);
+  const parsed = createFormSchema.safeParse(input);
   if (!parsed.success) return { ok: false as const, error: parsed.error.issues[0]?.message ?? "Invalid input." };
   const res = await createForm(user.id, parsed.data);
   if (res.ok) revalidatePath("/forms");

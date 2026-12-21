@@ -147,9 +147,13 @@ export async function getPublicFormByCode(shareCode: string): Promise<FormWithFi
 
 export async function createForm(
   creatorId: string,
-  meta: FormMetaInput,
+  meta: FormMetaInput & { options?: string[] },
 ): Promise<{ ok: true; id: string; shareCode: string } | { ok: false; error: string }> {
   const supabase = await createSupabaseServerClient();
+  const initialOptions =
+    meta.options && meta.options.filter((o) => o.trim()).length >= 2
+      ? meta.options.map((o) => o.trim()).filter(Boolean)
+      : ["Option 1", "Option 2"];
 
   for (let attempt = 0; attempt < 5; attempt++) {
     const shareCode = generateShareCode(6);
@@ -171,20 +175,25 @@ export async function createForm(
       .single();
 
     if (!error && data) {
-      // Seed one starter field so a new Poll/Form is immediately usable.
-      await supabase.from("form_fields").insert({
+      // Seed the starter field with the host's poll options (or defaults for a form).
+      const { error: fieldErr } = await supabase.from("form_fields").insert({
         form_id: data.id,
         field_order: 0,
         field_type: "single_choice",
         label: meta.kind === "poll" ? meta.title : "Your question",
         description: "",
         required: true,
-        options: ["Option 1", "Option 2"],
+        options: initialOptions,
       });
+      if (fieldErr) console.error("[form-service] starter field error:", fieldErr.code, fieldErr.message);
       return { ok: true, id: data.id, shareCode: data.share_code };
     }
     if (error?.code !== "23505") {
-      return { ok: false, error: "Could not create form." };
+      console.error("[form-service] createForm error:", error?.code, error?.message);
+      if (error?.code === "42501") {
+        return { ok: false, error: "Database permission missing for forms. Run migration 20260101000011_forms_grants.sql in Supabase SQL Editor." };
+      }
+      return { ok: false, error: error?.message || "Could not create form." };
     }
   }
   return { ok: false, error: "Could not generate a unique share code. Please try again." };
