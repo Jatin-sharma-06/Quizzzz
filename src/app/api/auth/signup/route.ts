@@ -3,7 +3,7 @@ import { publicEnv } from "@/lib/env";
 import { signupSchema } from "@/lib/validation/auth";
 import { createSupabaseAdminClient } from "@/server/db/supabase-server";
 import { isMailerConfigured, sendBusinessEmail } from "@/server/email/mailer";
-import { clientIp, isSameOrigin } from "@/server/http";
+import { clientIp, isSameOrigin, resolveAppOrigin } from "@/server/http";
 import { allow } from "@/server/redis/rate-limit";
 
 export async function POST(request: NextRequest) {
@@ -24,6 +24,7 @@ export async function POST(request: NextRequest) {
   }
 
   const { email, password, displayName } = parsed.data;
+  const origin = resolveAppOrigin(publicEnv.NEXT_PUBLIC_APP_URL);
   const admin = createSupabaseAdminClient();
   const { data, error } = await admin.auth.admin.generateLink({
     type: "signup",
@@ -31,7 +32,7 @@ export async function POST(request: NextRequest) {
     password,
     options: {
       data: { display_name: displayName },
-      redirectTo: `${publicEnv.NEXT_PUBLIC_APP_URL}/auth/callback`,
+      redirectTo: `${origin}/auth/callback`,
     },
   });
 
@@ -45,7 +46,7 @@ export async function POST(request: NextRequest) {
 
   const hashedToken = data.properties.hashed_token;
   const confirmUrl = hashedToken
-    ? `${publicEnv.NEXT_PUBLIC_APP_URL}/auth/callback?token_hash=${encodeURIComponent(hashedToken)}&type=signup&next=%2Fdashboard`
+    ? `${origin}/auth/callback?token_hash=${encodeURIComponent(hashedToken)}&type=signup&next=%2Fdashboard`
     : data.properties.action_link;
 
   const sent = await sendBusinessEmail({

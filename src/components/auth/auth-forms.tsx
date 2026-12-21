@@ -10,7 +10,6 @@ import type { ZodType } from "zod";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { createSupabaseBrowserClient } from "@/server/db/supabase-browser";
-import { publicEnv } from "@/lib/env";
 import { safeNext } from "@/lib/safe-redirect";
 import {
   forgotSchema,
@@ -122,7 +121,7 @@ export function SignupForm() {
         password: values.password,
         options: {
           data: { display_name: values.displayName },
-          emailRedirectTo: `${publicEnv.NEXT_PUBLIC_APP_URL}/auth/callback`,
+          emailRedirectTo: `${window.location.origin}/auth/callback`,
         },
       });
       if (error) {
@@ -182,7 +181,7 @@ export function ForgotForm() {
       }
 
       const { error } = await createSupabaseBrowserClient().auth.resetPasswordForEmail(email, {
-        redirectTo: `${publicEnv.NEXT_PUBLIC_APP_URL}/auth/callback?next=/reset-password`,
+        redirectTo: `${window.location.origin}/auth/callback?next=/reset-password`,
       });
       if (error && isNetworkAuthError(error)) {
         return toast.error("Could not reach the authentication server. Check your internet connection or Supabase project status.");

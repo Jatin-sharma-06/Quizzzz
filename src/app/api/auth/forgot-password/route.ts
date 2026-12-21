@@ -3,7 +3,7 @@ import { publicEnv } from "@/lib/env";
 import { forgotSchema } from "@/lib/validation/auth";
 import { createSupabaseAdminClient } from "@/server/db/supabase-server";
 import { isMailerConfigured, sendBusinessEmail } from "@/server/email/mailer";
-import { clientIp, isSameOrigin } from "@/server/http";
+import { clientIp, isSameOrigin, resolveAppOrigin } from "@/server/http";
 import { allow } from "@/server/redis/rate-limit";
 
 export async function POST(request: NextRequest) {
@@ -24,12 +24,13 @@ export async function POST(request: NextRequest) {
   }
 
   const { email } = parsed.data;
+  const origin = resolveAppOrigin(publicEnv.NEXT_PUBLIC_APP_URL);
   const admin = createSupabaseAdminClient();
   const { data, error } = await admin.auth.admin.generateLink({
     type: "recovery",
     email,
     options: {
-      redirectTo: `${publicEnv.NEXT_PUBLIC_APP_URL}/auth/callback?next=/reset-password`,
+      redirectTo: `${origin}/auth/callback?next=/reset-password`,
     },
   });
 
@@ -37,7 +38,7 @@ export async function POST(request: NextRequest) {
   if (!error && data?.properties) {
     const hashedToken = data.properties.hashed_token;
     const resetUrl = hashedToken
-      ? `${publicEnv.NEXT_PUBLIC_APP_URL}/auth/callback?token_hash=${encodeURIComponent(hashedToken)}&type=recovery&next=%2Freset-password`
+      ? `${origin}/auth/callback?token_hash=${encodeURIComponent(hashedToken)}&type=recovery&next=%2Freset-password`
       : data.properties.action_link;
 
     await sendBusinessEmail({

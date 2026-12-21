@@ -28,3 +28,16 @@ export function isSameOrigin(h: HeaderReader, appUrl: string): boolean {
     return false;
   }
 }
+
+/** Returns the configured app URL, or the platform-provided Vercel/Netlify URL when NEXT_PUBLIC_APP_URL is still localhost. Never trusts request headers (prevents host-header poisoning). */
+export function resolveAppOrigin(configuredAppUrl: string): string {
+  const configured = configuredAppUrl.replace(/\/$/, "");
+  if (!/^https?:\/\/localhost(?::\d+)?$/i.test(configured)) return configured;
+  const vercelProd = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
+  if (vercelProd) return `https://${vercelProd.replace(/^https?:\/\//, "")}`;
+  const vercelPreview = process.env.VERCEL_URL?.trim();
+  if (vercelPreview) return `https://${vercelPreview.replace(/^https?:\/\//, "")}`;
+  const netlifyUrl = process.env.URL?.trim();
+  if (netlifyUrl && !/^https?:\/\/localhost(?::\d+)?$/i.test(netlifyUrl)) return netlifyUrl.replace(/\/$/, "");
+  return configured;
+}

@@ -1,6 +1,7 @@
 import "server-only";
 import nodemailer from "nodemailer";
 import { publicEnv } from "@/lib/env";
+import { resolveAppOrigin } from "@/server/http";
 import { renderBusinessEmail, type BusinessEmailInput } from "./template";
 
 const DEFAULT_RESEND_FROM = "Quizzzz <onboarding@resend.dev>";
@@ -25,7 +26,7 @@ export async function sendBusinessEmail(params: {
 }): Promise<{ ok: true } | { ok: false; error: string }> {
   const { html, text } = renderBusinessEmail({
     ...params.content,
-    siteUrl: publicEnv.NEXT_PUBLIC_APP_URL,
+    siteUrl: resolveAppOrigin(publicEnv.NEXT_PUBLIC_APP_URL),
   });
 
   const smtp = smtpConfig();
