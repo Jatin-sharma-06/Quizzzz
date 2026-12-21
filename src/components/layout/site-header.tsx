@@ -38,6 +38,11 @@ export async function SiteHeader({ signedIn, variant = "default" }: { signedIn: 
             <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
               <Link href={signedIn ? HOST_HREF : HOST_LOGIN_HREF}>Host quiz</Link>
             </Button>
+            {signedIn && (
+              <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
+                <Link href="/forms">Forms &amp; Polls</Link>
+              </Button>
+            )}
             {signedIn ? (
               <>
                 <Button asChild size="sm" className="hidden sm:inline-flex">
@@ -94,6 +99,9 @@ export async function SiteHeader({ signedIn, variant = "default" }: { signedIn: 
                     </Link>
                     <Link href="/quizzes" className={menuItem}>
                       My quizzes
+                    </Link>
+                    <Link href="/forms" className={menuItem}>
+                      Forms &amp; Polls
                     </Link>
                     <Link href="/sessions" className={menuItem}>
                       My sessions

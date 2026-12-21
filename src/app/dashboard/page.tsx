@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { FileText, History, Radio, Shield, User } from "lucide-react";
+import { BarChart3, FileText, History, Radio, Shield, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SuspendedBanner } from "@/components/layout/suspended-banner";
@@ -76,6 +76,24 @@ export default async function DashboardPage() {
             <Button asChild className="mt-5 w-fit">
               <Link href="/quizzes">Open my quizzes</Link>
             </Button>
+          </Card>
+
+          <Card className="flex flex-col justify-between">
+            <div>
+              <div className="flex items-center gap-2">
+                <BarChart3 className="size-4 text-primary" />
+                <h2 className="text-lg font-bold">Forms &amp; Polls</h2>
+              </div>
+              <p className="mt-1 text-sm text-muted-foreground">Create Google-Forms-style surveys and voting polls with instant result bars and CSV/Excel exports.</p>
+            </div>
+            <div className="mt-5 flex flex-wrap gap-2">
+              <Button asChild>
+                <Link href="/forms">Open forms</Link>
+              </Button>
+              <Button asChild variant="outline">
+                <Link href="/forms/new">New poll</Link>
+              </Button>
+            </div>
           </Card>
 
           <Card className="flex flex-col justify-between">
