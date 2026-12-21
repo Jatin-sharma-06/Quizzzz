@@ -18,12 +18,13 @@ export const dynamic = "force-dynamic";
 
 const VOTER_COOKIE = "qf_voter";
 
-export async function POST(request: NextRequest, { params }: { params: Promise<{ code: string }> }) {
+/** Public/signed-in form submission endpoint. Route segment is `[id]` (holding the share code) to match sibling `[id]/export`. */
+export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   if (!isSameOrigin(request.headers, publicEnv.NEXT_PUBLIC_APP_URL)) {
     return NextResponse.json({ ok: false, error: "Forbidden." }, { status: 403 });
   }
 
-  const { code: rawCode } = await params;
+  const { id: rawCode } = await params;
   const parsedCode = shareCodeSchema.safeParse(rawCode);
   if (!parsedCode.success) {
     return NextResponse.json({ ok: false, error: "Invalid form code." }, { status: 400 });
