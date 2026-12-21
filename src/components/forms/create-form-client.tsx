@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { AlertCircle, BarChart3, ClipboardList, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -13,7 +12,6 @@ import { createFormAction } from "@/app/forms/actions";
 import type { FormKind } from "@/lib/validation/form";
 
 export function CreateFormClient() {
-  const router = useRouter();
   const [kind, setKind] = useState<FormKind>("poll");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -22,6 +20,7 @@ export function CreateFormClient() {
   const [allowMultipleResponses, setAllowMultipleResponses] = useState(false);
   const [showResultsAfterSubmit, setShowResultsAfterSubmit] = useState(true);
   const [error, setError] = useState("");
+  const [redirecting, setRedirecting] = useState(false);
   const [pending, start] = useTransition();
 
   function selectKind(next: FormKind) {
@@ -59,7 +58,8 @@ export function CreateFormClient() {
         return;
       }
       toast.success(kind === "poll" ? "Poll created" : "Form created");
-      router.push(`/forms/${res.id}`);
+      setRedirecting(true);
+      window.location.assign(`/forms/${res.id}`);
     });
   }
 
@@ -198,8 +198,8 @@ export function CreateFormClient() {
         </div>
       )}
 
-      <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={pending}>
-        {pending ? "Creating…" : kind === "poll" ? "Create poll" : "Create form"}
+      <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={pending || redirecting}>
+        {redirecting ? "Opening editor…" : pending ? "Creating…" : kind === "poll" ? "Create poll" : "Create form"}
       </Button>
     </form>
   );

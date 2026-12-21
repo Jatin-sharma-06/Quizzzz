@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowDown, ArrowUp, BarChart3, Copy, ExternalLink, Plus, Save, Trash2 } from "lucide-react";
+import { ArrowDown, ArrowUp, BarChart3, Copy, ExternalLink, Plus, Rocket, Save, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -90,37 +90,73 @@ export function FormBuilder({ form, shareUrl }: { form: FormWithFields; shareUrl
     });
   }
 
+  function duplicateField(idx: number) {
+    setFields((list) => {
+      const src = list[idx];
+      if (!src || list.length >= 50) return list;
+      const copy = [...list];
+      copy.splice(idx + 1, 0, {
+        ...src,
+        id: undefined,
+        key: `dup-${Date.now()}-${Math.random()}`,
+        options: [...src.options],
+      });
+      return copy;
+    });
+  }
+
+  async function persistAll(): Promise<boolean> {
+    const metaRes = await updateFormMetaAction(form.id, {
+      title,
+      description,
+      kind: form.kind,
+      requireLogin,
+      allowMultipleResponses,
+      showResultsAfterSubmit,
+      closesAt: closesAt ? new Date(closesAt).toISOString() : null,
+    });
+    if (!metaRes.ok) {
+      toast.error(metaRes.error);
+      return false;
+    }
+
+    const payload = fields.map((f) => ({
+      ...(f.id ? { id: f.id } : {}),
+      fieldType: f.fieldType,
+      label: f.label,
+      description: f.description,
+      required: f.required,
+      options: CHOICE_FIELD_TYPES.has(f.fieldType) ? f.options.map((o) => o.trim()).filter(Boolean) : [],
+    }));
+
+    const fieldsRes = await saveFormFieldsAction(form.id, payload);
+    if (!fieldsRes.ok) {
+      toast.error(fieldsRes.error);
+      return false;
+    }
+    return true;
+  }
+
   function saveAll() {
     start(async () => {
-      const metaRes = await updateFormMetaAction(form.id, {
-        title,
-        description,
-        kind: form.kind,
-        requireLogin,
-        allowMultipleResponses,
-        showResultsAfterSubmit,
-        closesAt: closesAt ? new Date(closesAt).toISOString() : null,
-      });
-      if (!metaRes.ok) {
-        toast.error(metaRes.error);
-        return;
-      }
-
-      const payload = fields.map((f) => ({
-        ...(f.id ? { id: f.id } : {}),
-        fieldType: f.fieldType,
-        label: f.label,
-        description: f.description,
-        required: f.required,
-        options: CHOICE_FIELD_TYPES.has(f.fieldType) ? f.options.map((o) => o.trim()).filter(Boolean) : [],
-      }));
-
-      const fieldsRes = await saveFormFieldsAction(form.id, payload);
-      if (!fieldsRes.ok) {
-        toast.error(fieldsRes.error);
-        return;
-      }
+      const ok = await persistAll();
+      if (!ok) return;
       toast.success("Changes saved");
+      router.refresh();
+    });
+  }
+
+  function saveAndPublish() {
+    start(async () => {
+      const ok = await persistAll();
+      if (!ok) return;
+      const res = await setFormStatusAction(form.id, "open");
+      if (!res.ok) {
+        toast.error(res.error);
+        return;
+      }
+      setStatus("open");
+      toast.success("Saved and published! Share the link below.");
       router.refresh();
     });
   }
@@ -177,6 +213,7 @@ export function FormBuilder({ form, shareUrl }: { form: FormWithFields; shareUrl
             </span>
           </div>
           <p className="text-xs text-muted-foreground">{form.responseCount} responses collected</p>
+          <p className="break-all font-mono text-xs text-foreground/80">{shareUrl}</p>
         </div>
 
         <div className="flex flex-wrap gap-2">
@@ -196,8 +233,8 @@ export function FormBuilder({ form, shareUrl }: { form: FormWithFields; shareUrl
             </Link>
           </Button>
           {status !== "open" ? (
-            <Button size="sm" disabled={pending} onClick={() => toggleStatus("open")}>
-              Publish &amp; open
+            <Button size="sm" disabled={pending} onClick={saveAndPublish}>
+              <Rocket className="size-3.5" /> Save &amp; Publish
             </Button>
           ) : (
             <Button variant="outline" size="sm" disabled={pending} onClick={() => toggleStatus("closed")}>
@@ -258,6 +295,9 @@ export function FormBuilder({ form, shareUrl }: { form: FormWithFields; shareUrl
                   </Button>
                   <Button type="button" variant="ghost" size="sm" disabled={idx === fields.length - 1} onClick={() => moveField(idx, 1)} aria-label="Move down">
                     <ArrowDown className="size-4" />
+                  </Button>
+                  <Button type="button" variant="ghost" size="sm" disabled={fields.length >= 50} onClick={() => duplicateField(idx)} aria-label="Duplicate question">
+                    <Copy className="size-4" />
                   </Button>
                   <Button
                     type="button"
@@ -362,6 +402,13 @@ export function FormBuilder({ form, shareUrl }: { form: FormWithFields; shareUrl
         })}
       </div>
 
+      {/* Bottom Add Question */}
+      <div className="flex justify-center">
+        <Button type="button" variant="outline" onClick={addField} disabled={fields.length >= 50}>
+          <Plus className="size-4" /> Add another question
+        </Button>
+      </div>
+
       {/* Footer Actions */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <ConfirmButton
@@ -373,9 +420,16 @@ export function FormBuilder({ form, shareUrl }: { form: FormWithFields; shareUrl
         >
           <Trash2 className="size-4" /> Delete
         </ConfirmButton>
-        <Button size="lg" disabled={pending} onClick={saveAll}>
-          <Save className="size-4" /> {pending ? "Saving…" : "Save changes"}
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <Button size="lg" variant={status === "open" ? "default" : "outline"} disabled={pending} onClick={saveAll}>
+            <Save className="size-4" /> {pending ? "Saving…" : "Save changes"}
+          </Button>
+          {status !== "open" && (
+            <Button size="lg" disabled={pending} onClick={saveAndPublish}>
+              <Rocket className="size-4" /> Save &amp; Publish
+            </Button>
+          )}
+        </div>
       </div>
     </div>
   );
