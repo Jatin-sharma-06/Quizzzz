@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SETTINGS, parseSettings, questionSchema, quizSchema } from "@/lib/validation/quiz";
+import { adjustCorrectIndexOnRemove, DEFAULT_SETTINGS, parseSettings, questionSchema, quizSchema } from "@/lib/validation/quiz";
 
 const validQuestion = {
   questionText: "Capital of France?",
@@ -59,5 +59,25 @@ describe("quizSchema and settings", () => {
       maxParticipants: DEFAULT_SETTINGS.maxParticipants,
       showResults: false,
     });
+  });
+});
+
+describe("adjustCorrectIndexOnRemove", () => {
+  it("keeps the same correct option when removing above or below it", () => {
+    // A, B, C, D with C (2) correct: removing A (0) shifts C to 1; removing D (3) keeps C at 2.
+    expect(adjustCorrectIndexOnRemove(2, 0)).toBe(1);
+    expect(adjustCorrectIndexOnRemove(2, 3)).toBe(2);
+    // D (3) correct: removing A (0) shifts D to 2.
+    expect(adjustCorrectIndexOnRemove(3, 0)).toBe(2);
+  });
+
+  it("clears selection to -1 when removing the correct option itself and blocks save", () => {
+    expect(adjustCorrectIndexOnRemove(2, 2)).toBe(-1);
+    expect(adjustCorrectIndexOnRemove(-1, 0)).toBe(-1);
+    const res = questionSchema.safeParse({ ...validQuestion, correctIndex: -1 });
+    expect(res.success).toBe(false);
+    if (!res.success) {
+      expect(res.error.issues.some((issue) => issue.message === "Select the correct answer")).toBe(true);
+    }
   });
 });

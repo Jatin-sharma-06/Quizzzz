@@ -120,6 +120,7 @@ export function FormBuilder({ form, shareUrl }: { form: FormWithFields; shareUrl
       return false;
     }
 
+    const sentKeys = fields.map((f) => f.key);
     const payload = fields.map((f) => ({
       ...(f.id ? { id: f.id } : {}),
       fieldType: f.fieldType,
@@ -129,11 +130,31 @@ export function FormBuilder({ form, shareUrl }: { form: FormWithFields; shareUrl
       options: CHOICE_FIELD_TYPES.has(f.fieldType) ? f.options.map((o) => o.trim()).filter(Boolean) : [],
     }));
 
-    const fieldsRes = await saveFormFieldsAction(form.id, payload);
+    let fieldsRes = await saveFormFieldsAction(form.id, payload, false);
+    if (!fieldsRes.ok && fieldsRes.code === "HAS_ANSWERS") {
+      const confirmed = window.confirm(
+        "One or more removed questions already have collected responses. Deleting them will permanently delete those answers. Continue?",
+      );
+      if (!confirmed) return false;
+      fieldsRes = await saveFormFieldsAction(form.id, payload, true);
+    }
     if (!fieldsRes.ok) {
       toast.error(fieldsRes.error);
       return false;
     }
+
+    // Merge returned database IDs into editor state by client key without overwriting text typed during save.
+    const idByKey = new Map<string, string>();
+    sentKeys.forEach((k, i) => {
+      const saved = fieldsRes.fields[i];
+      if (saved?.id) idByKey.set(k, saved.id);
+    });
+    setFields((curr) =>
+      curr.map((f) => {
+        const savedId = idByKey.get(f.key);
+        return savedId && !f.id ? { ...f, id: savedId } : f;
+      }),
+    );
     return true;
   }
 

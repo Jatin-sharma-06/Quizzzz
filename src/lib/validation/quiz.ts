@@ -32,7 +32,7 @@ const questionFields = {
   points: z.number().int("Whole number").min(0).max(10000),
   timeLimitSeconds: z.number().int("Whole number").min(5, "Min 5 seconds").max(600, "Max 600 seconds"),
   explanation: z.string().trim().max(1000),
-  correctIndex: z.number().int().min(0),
+  correctIndex: z.number().int().min(0, "Select the correct answer"),
 };
 const optionText = z.string().trim().min(1, "Option cannot be empty").max(300);
 
@@ -62,3 +62,9 @@ export type QuestionFormValues = z.infer<typeof questionFormSchema>;
 
 export const uuidSchema = z.string().uuid();
 export const reorderSchema = z.array(z.string().uuid()).min(1).max(500);
+
+/** Adjusts the selected correct-answer index when an option row is removed. Returns -1 when the correct option itself was removed. */
+export function adjustCorrectIndexOnRemove(current: number, removedIndex: number): number {
+  if (current < 0 || removedIndex === current) return -1;
+  return removedIndex < current ? current - 1 : current;
+}

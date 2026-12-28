@@ -104,20 +104,31 @@ export function ParticipantLobby(props: {
     return () => clearTimeout(t);
   }, [phase, offset, sync]);
 
-  // Fallback 2: after a realtime RE-connect we may have missed events, so resync once.
-  const wasConnected = useRef(false);
-  const hadDrop = useRef(false);
+  // Fallback 2: sync on every connection (including the first), since a question event may have fired before subscribing.
   useEffect(() => {
-    if (connected) {
-      if (wasConnected.current && hadDrop.current) {
-        hadDrop.current = false;
-        sync();
-      }
-      wasConnected.current = true;
-    } else if (wasConnected.current) {
-      hadDrop.current = true;
-    }
-  }, [connected, sync]);
+    if (connected && !ended && !cancelled) void sync();
+  }, [connected, ended, cancelled, sync]);
+
+  // Fallback 3: poll /api/sync every 5-10s (jittered) while waiting in the lobby, after a reveal, or while Ably is disconnected.
+  // Stops automatically once the quiz is ended/cancelled or the player leaves (unmount).
+  const needsPolling = !ended && !cancelled && (!live || !!phase?.reveal || !connected);
+  useEffect(() => {
+    if (!needsPolling) return;
+    let alive = true;
+    let timer: ReturnType<typeof setTimeout>;
+    const schedule = () => {
+      timer = setTimeout(async () => {
+        if (!alive) return;
+        await sync();
+        if (alive) schedule();
+      }, 5000 + Math.random() * 5000);
+    };
+    schedule();
+    return () => {
+      alive = false;
+      clearTimeout(timer);
+    };
+  }, [needsPolling, sync]);
 
   if (cancelled) {
     return (

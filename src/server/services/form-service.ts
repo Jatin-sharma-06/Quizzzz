@@ -227,7 +227,8 @@ export async function replaceFormFields(
   formId: string,
   creatorId: string,
   fields: FormFieldInput[],
-): Promise<{ ok: true } | { ok: false; error: string }> {
+  confirmDeleteWithAnswers = false,
+): Promise<{ ok: true; fields: StoredFormField[] } | { ok: false; error: string; code?: "HAS_ANSWERS" }> {
   const owned = await getOwnedForm(formId, creatorId);
   if (!owned) return { ok: false, error: "Form not found." };
 
@@ -236,11 +237,31 @@ export async function replaceFormFields(
   const keepIds = new Set(fields.map((f) => f.id).filter((id): id is string => Boolean(id)));
   const deleteIds = owned.fields.filter((f) => !keepIds.has(f.id)).map((f) => f.id);
 
+  if (deleteIds.length > 0 && !confirmDeleteWithAnswers) {
+    const { data: usedAnswers, error: ansErr } = await supabase
+      .from("form_answers")
+      .select("field_id")
+      .in("field_id", deleteIds)
+      .limit(1);
+    if (ansErr) {
+      console.error("[form-service] check form_answers error:", ansErr.code, ansErr.message);
+      return { ok: false, error: "Could not verify existing responses before deleting questions." };
+    }
+    if (usedAnswers && usedAnswers.length > 0) {
+      return {
+        ok: false,
+        code: "HAS_ANSWERS",
+        error: "One or more removed questions already have responses. Confirm deletion to remove them and their answers.",
+      };
+    }
+  }
+
   if (deleteIds.length > 0) {
     const { error: delErr } = await supabase.from("form_fields").delete().eq("form_id", formId).in("id", deleteIds);
     if (delErr) return { ok: false, error: "Could not remove old fields." };
   }
 
+  const savedFields: StoredFormField[] = [];
   for (let i = 0; i < fields.length; i++) {
     const f = fields[i];
     const row = {
@@ -253,16 +274,24 @@ export async function replaceFormFields(
       options: f.fieldType === "single_choice" || f.fieldType === "multiple_choice" || f.fieldType === "dropdown" ? f.options : [],
     };
     if (f.id && owned.fields.some((existing) => existing.id === f.id)) {
-      const { error } = await supabase.from("form_fields").update(row).eq("id", f.id).eq("form_id", formId);
-      if (error) return { ok: false, error: "Could not update question." };
+      const { data, error } = await supabase
+        .from("form_fields")
+        .update(row)
+        .eq("id", f.id)
+        .eq("form_id", formId)
+        .select("*")
+        .single();
+      if (error || !data) return { ok: false, error: "Could not update question." };
+      savedFields.push(mapFieldRow(data as Record<string, unknown>));
     } else {
-      const { error } = await supabase.from("form_fields").insert(row);
-      if (error) return { ok: false, error: "Could not save question." };
+      const { data, error } = await supabase.from("form_fields").insert(row).select("*").single();
+      if (error || !data) return { ok: false, error: "Could not save question." };
+      savedFields.push(mapFieldRow(data as Record<string, unknown>));
     }
   }
 
   await supabase.from("forms").update({ updated_at: new Date().toISOString() }).eq("id", formId).eq("creator_id", creatorId);
-  return { ok: true };
+  return { ok: true, fields: savedFields };
 }
 
 export async function setFormStatus(

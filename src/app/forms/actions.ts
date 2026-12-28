@@ -37,12 +37,12 @@ export async function updateFormMetaAction(formId: string, input: unknown) {
   return res;
 }
 
-export async function saveFormFieldsAction(formId: string, fields: unknown) {
+export async function saveFormFieldsAction(formId: string, fields: unknown, confirmDeleteWithAnswers = false) {
   const user = await requireUser();
   if (!uuidSchema.safeParse(formId).success) return { ok: false as const, error: "Invalid form." };
   const parsed = fieldsPayloadSchema.safeParse(fields);
   if (!parsed.success) return { ok: false as const, error: parsed.error.issues[0]?.message ?? "Invalid questions." };
-  const res = await replaceFormFields(formId, user.id, parsed.data);
+  const res = await replaceFormFields(formId, user.id, parsed.data, confirmDeleteWithAnswers === true);
   if (res.ok) revalidatePath(`/forms/${formId}`);
   return res;
 }

@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Field } from "@/components/ui/field";
-import { questionFormSchema, type QuestionFormValues } from "@/lib/validation/quiz";
+import { adjustCorrectIndexOnRemove, questionFormSchema, type QuestionFormValues } from "@/lib/validation/quiz";
 import { saveQuestionAction } from "@/app/quizzes/actions";
 
 export const EMPTY_QUESTION: QuestionFormValues = {
@@ -25,7 +25,7 @@ type Props = { quizId: string; questionId?: string; defaults?: QuestionFormValue
 
 export function QuestionForm({ quizId, questionId, defaults = EMPTY_QUESTION, onDone }: Props) {
   const router = useRouter();
-  const { register, control, handleSubmit, reset, watch, formState } = useForm<QuestionFormValues>({
+  const { register, control, handleSubmit, reset, watch, setValue, formState } = useForm<QuestionFormValues>({
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     resolver: zodResolver(questionFormSchema as any),
     defaultValues: defaults,
@@ -61,7 +61,7 @@ export function QuestionForm({ quizId, questionId, defaults = EMPTY_QUESTION, on
               value={i}
               aria-label={`Mark option ${i + 1} as correct`}
               checked={Number(correct) === i}
-              onChange={() => reset({ ...watch(), correctIndex: i }, { keepErrors: true, keepDirty: true })}
+              onChange={() => setValue("correctIndex", i, { shouldDirty: true, shouldValidate: true })}
               className="size-4 accent-[hsl(var(--primary))]"
             />
             <Input placeholder={`Option ${i + 1}`} maxLength={300} {...register(`options.${i}.text` as const)} />
@@ -72,8 +72,9 @@ export function QuestionForm({ quizId, questionId, defaults = EMPTY_QUESTION, on
               aria-label={`Remove option ${i + 1}`}
               disabled={fields.length <= 2}
               onClick={() => {
+                const nextCorrect = adjustCorrectIndexOnRemove(Number(correct), i);
                 remove(i);
-                if (Number(correct) >= fields.length - 1) reset({ ...watch(), correctIndex: 0 }, { keepDirty: true });
+                setValue("correctIndex", nextCorrect, { shouldDirty: true, shouldValidate: nextCorrect < 0 });
               }}
             >
               <Trash2 className="size-4" />
