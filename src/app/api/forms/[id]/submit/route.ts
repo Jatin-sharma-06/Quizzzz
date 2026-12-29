@@ -68,7 +68,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   const res = await submitFormResponse({
     formId: form.id,
     userId: user?.id ?? null,
-    voterHash: user ? null : hashVoterToken(voterToken),
+    voterHash: hashVoterToken(voterToken),
     answers: validated.answers,
   });
 
@@ -84,7 +84,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     aggregations,
   });
 
-  if (issuedNewCookie && !user) {
+  if (issuedNewCookie && !form.allowMultipleResponses) {
     response.cookies.set(VOTER_COOKIE, voterToken, {
       httpOnly: true,
       sameSite: "lax",

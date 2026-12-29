@@ -20,7 +20,7 @@ export function QuickJoinBar() {
   return (
     <form
       onSubmit={submit}
-      className="mx-auto flex w-full max-w-md items-center gap-2 rounded-2xl border border-border bg-card p-1.5 shadow-card"
+      className="mx-auto flex w-full max-w-md items-center gap-2 rounded-2xl border border-border bg-card p-1.5 shadow-card focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/40"
     >
       <Input
         value={code}

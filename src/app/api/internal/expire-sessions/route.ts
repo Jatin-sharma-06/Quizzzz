@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { verifyQStash } from "@/server/jobs/qstash";
-import { expireStaleSessions } from "@/server/services/expiry-service";
+import { expireStaleSessionsStrict } from "@/server/services/expiry-service";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +13,9 @@ export async function POST(request: NextRequest) {
   if (!(await verifyQStash(request.headers.get("upstash-signature"), raw))) {
     return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
   }
-  const ended = await expireStaleSessions();
-  return NextResponse.json({ ok: true, ended: ended.length });
+  const result = await expireStaleSessionsStrict();
+  if (!result.ok) {
+    return NextResponse.json({ ok: false, error: result.error }, { status: 500 });
+  }
+  return NextResponse.json({ ok: true, ended: result.expired.length });
 }

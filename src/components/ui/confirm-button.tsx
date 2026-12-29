@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { Button, type ButtonProps } from "@/components/ui/button";
 
@@ -14,6 +14,8 @@ type Props = {
 
 /** Button that asks for confirmation in an accessible modal before running a destructive action. */
 export function ConfirmButton({ title, description, confirmLabel = "Delete", onConfirm, children, ...btn }: Props) {
+  const titleId = useId();
+  const descId = useId();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const cancelRef = useRef<HTMLButtonElement>(null);
@@ -46,14 +48,15 @@ export function ConfirmButton({ title, description, confirmLabel = "Delete", onC
           <div
             role="alertdialog"
             aria-modal="true"
-            aria-labelledby="confirm-title"
+            aria-labelledby={titleId}
+            aria-describedby={descId}
             className="w-full max-w-sm rounded-2xl border border-border bg-card p-6 shadow-xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <h2 id="confirm-title" className="text-lg font-semibold">
+            <h2 id={titleId} className="text-lg font-semibold">
               {title}
             </h2>
-            <p className="mt-2 text-sm text-muted-foreground">{description}</p>
+            <p id={descId} className="mt-2 text-sm text-muted-foreground">{description}</p>
             <div className="mt-6 flex justify-end gap-2">
               <Button ref={cancelRef} type="button" variant="outline" onClick={() => setOpen(false)} disabled={busy}>
                 Cancel

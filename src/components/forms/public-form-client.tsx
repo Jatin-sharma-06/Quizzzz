@@ -181,7 +181,7 @@ export function PublicFormClient({
       {form.fields.map((f, idx) => (
         <Card key={f.id} className="space-y-3 p-6">
           <div>
-            <p className="font-semibold">
+            <p id={`field-label-${f.id}`} className="font-semibold">
               <span className="mr-2 font-mono text-xs text-muted-foreground">{idx + 1}.</span>
               {f.label}
               {f.required && <span className="ml-1 text-destructive">*</span>}
@@ -190,7 +190,7 @@ export function PublicFormClient({
           </div>
 
           {f.fieldType === "single_choice" && (
-            <div className="space-y-2">
+            <div role="radiogroup" aria-labelledby={`field-label-${f.id}`} className="space-y-2">
               {f.options.map((opt) => {
                 const selected = answers[f.id] === opt;
                 return (
@@ -216,7 +216,7 @@ export function PublicFormClient({
           )}
 
           {f.fieldType === "multiple_choice" && (
-            <div className="space-y-2">
+            <div role="group" aria-labelledby={`field-label-${f.id}`} className="space-y-2">
               {f.options.map((opt) => {
                 const selected = Array.isArray(answers[f.id]) && (answers[f.id] as string[]).includes(opt);
                 return (
@@ -277,6 +277,8 @@ export function PublicFormClient({
                   <button
                     key={n}
                     type="button"
+                    aria-pressed={selected}
+                    aria-label={`${n} out of 5 stars`}
                     onClick={() => setValue(f.id, n)}
                     className={cn(
                       "flex h-11 min-w-12 items-center justify-center gap-1 rounded-xl border px-3 font-mono text-sm font-bold transition",

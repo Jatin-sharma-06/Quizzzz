@@ -40,6 +40,13 @@ const TYPE_LABELS: Record<FieldType, string> = {
   rating: "Rating (1–5 stars)",
 };
 
+function toLocalDateTimeInput(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
 export function FormBuilder({ form, shareUrl }: { form: FormWithFields; shareUrl: string }) {
   const router = useRouter();
   const [title, setTitle] = useState(form.title);
@@ -48,7 +55,7 @@ export function FormBuilder({ form, shareUrl }: { form: FormWithFields; shareUrl
   const [requireLogin, setRequireLogin] = useState(form.requireLogin);
   const [allowMultipleResponses, setAllowMultipleResponses] = useState(form.allowMultipleResponses);
   const [showResultsAfterSubmit, setShowResultsAfterSubmit] = useState(form.showResultsAfterSubmit);
-  const [closesAt, setClosesAt] = useState(form.closesAt ? form.closesAt.slice(0, 16) : "");
+  const [closesAt, setClosesAt] = useState(form.closesAt ? toLocalDateTimeInput(form.closesAt) : "");
   const [fields, setFields] = useState<EditableField[]>(
     form.fields.map((f) => ({
       id: f.id,
@@ -106,6 +113,8 @@ export function FormBuilder({ form, shareUrl }: { form: FormWithFields; shareUrl
   }
 
   async function persistAll(): Promise<boolean> {
+    const parsedClose = closesAt ? new Date(closesAt) : null;
+    const closesAtIso = parsedClose && !Number.isNaN(parsedClose.getTime()) ? parsedClose.toISOString() : null;
     const metaRes = await updateFormMetaAction(form.id, {
       title,
       description,
@@ -113,7 +122,7 @@ export function FormBuilder({ form, shareUrl }: { form: FormWithFields; shareUrl
       requireLogin,
       allowMultipleResponses,
       showResultsAfterSubmit,
-      closesAt: closesAt ? new Date(closesAt).toISOString() : null,
+      closesAt: closesAtIso,
     });
     if (!metaRes.ok) {
       toast.error(metaRes.error);

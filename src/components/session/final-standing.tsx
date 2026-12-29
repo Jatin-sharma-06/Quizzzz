@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { PartyPopper } from "lucide-react";
+import { Loader2, PartyPopper, RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Leaderboard } from "./leaderboard";
@@ -13,6 +13,12 @@ export function FinalStanding({ myName, showResults = true }: { myName: string; 
   const [data, setData] = useState<FinalResults | null>(null);
   const [hidden, setHidden] = useState(!showResults);
   const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+
+  function retry() {
+    setFailed(false);
+    setAttempt((n) => n + 1);
+  }
 
   useEffect(() => {
     if (!showResults) return;
@@ -36,7 +42,7 @@ export function FinalStanding({ myName, showResults = true }: { myName: string; 
     return () => {
       alive = false;
     };
-  }, [showResults]);
+  }, [showResults, attempt]);
 
   const me = data?.me;
   const inTop = !!me && !!data?.rows.some((r) => r.rank === me.rank && r.name === me.name);
@@ -53,18 +59,18 @@ export function FinalStanding({ myName, showResults = true }: { myName: string; 
           <div className="mt-4 grid grid-cols-3 gap-3 text-center">
             <div className="rounded-xl bg-card p-3 shadow-sm">
               <p className="text-xs text-muted-foreground">Rank</p>
-              <p className="mt-1 font-mono text-2xl font-bold">
+              <p className="mt-1 font-mono text-xl font-bold sm:text-2xl">
                 #{me.rank}
                 <span className="text-xs font-normal text-muted-foreground">/{data?.players}</span>
               </p>
             </div>
             <div className="rounded-xl bg-card p-3 shadow-sm">
               <p className="text-xs text-muted-foreground">Points</p>
-              <p className="mt-1 font-mono text-2xl font-bold text-primary">{me.score}</p>
+              <p className="mt-1 font-mono text-xl font-bold text-primary sm:text-2xl">{me.score}</p>
             </div>
             <div className="rounded-xl bg-card p-3 shadow-sm">
               <p className="text-xs text-muted-foreground">Correct</p>
-              <p className="mt-1 font-mono text-2xl font-bold text-success">{me.correct}</p>
+              <p className="mt-1 font-mono text-xl font-bold text-success sm:text-2xl">{me.correct}</p>
             </div>
           </div>
           <p className="mt-3 text-xs text-muted-foreground">
@@ -72,9 +78,17 @@ export function FinalStanding({ myName, showResults = true }: { myName: string; 
           </p>
         </div>
       ) : failed ? (
-        <p className="text-sm text-muted-foreground">Thanks for playing, {myName}. Your results could not be loaded; ask the host for the final standings.</p>
+        <div className="space-y-3">
+          <p className="text-sm text-muted-foreground">Thanks for playing, {myName}. Your results could not be loaded; ask the host for the final standings.</p>
+          <Button type="button" variant="outline" size="sm" onClick={retry}>
+            <RotateCcw className="size-4" /> Retry
+          </Button>
+        </div>
       ) : !data ? (
-        <p className="text-sm text-muted-foreground">Calculating final results…</p>
+        <p className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
+          <Loader2 className="size-4 animate-spin" aria-hidden />
+          Calculating final results…
+        </p>
       ) : (
         <p className="text-sm text-muted-foreground">Thanks for playing, {myName}.</p>
       )}

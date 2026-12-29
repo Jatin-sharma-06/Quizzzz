@@ -141,11 +141,15 @@ async function computeReveal(sessionId: string, cur: CurrentQuestion): Promise<R
   let counts = await redis().get<Record<string, number> | string>(countsKey);
   if (typeof counts === "string") counts = JSON.parse(counts) as Record<string, number>;
   if (!counts) {
-    const { data } = await admin
+    const { data, error } = await admin
       .from("participant_answers")
       .select("selected_option_id")
       .eq("session_id", sessionId)
       .eq("question_id", cur.questionId);
+    if (error) {
+      console.error("[engine] computeReveal participant_answers query failed", { sessionId, questionId: cur.questionId, error });
+      throw new Error("Failed to load answer counts");
+    }
     const fresh: Record<string, number> = Object.fromEntries(cur.optionIds.map((id) => [id, 0]));
     for (const row of data ?? []) fresh[row.selected_option_id] = (fresh[row.selected_option_id] ?? 0) + 1;
     counts = fresh;

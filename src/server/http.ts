@@ -3,16 +3,24 @@ import "server-only";
 type HeaderReader = { get(name: string): string | null };
 
 /**
- * Best-effort client IP for rate limiting. Prefers headers the hosting platform sets itself (Vercel overwrites them),
- * and only then falls back to the LAST x-forwarded-for hop (the one our own proxy appended; earlier hops are client-controlled).
+ * Best-effort client IP for rate limiting. Trusts platform-specific headers only when running on that platform,
+ * and falls back to the LAST x-forwarded-for hop (the one our own proxy appended; earlier hops are client-controlled).
  */
 export function clientIp(h: HeaderReader): string {
-  // Previous: did not check Netlify's platform-set `x-nf-client-connection-ip`, so Netlify deployments fell back to x-forwarded-for.
-  // const direct = h.get("x-vercel-forwarded-for") || h.get("x-real-ip");
-  const direct = h.get("x-nf-client-connection-ip") || h.get("x-vercel-forwarded-for") || h.get("x-real-ip");
-  if (direct) return direct.split(",")[0].trim();
+  const direct = process.env.VERCEL
+    ? h.get("x-vercel-forwarded-for") || h.get("x-real-ip")
+    : process.env.NETLIFY
+      ? h.get("x-nf-client-connection-ip")
+      : h.get("x-real-ip");
+  if (direct) {
+    const first = direct.split(",")[0].trim();
+    if (first) return first;
+  }
   const xff = h.get("x-forwarded-for");
-  if (xff) return xff.split(",").at(-1)!.trim();
+  if (xff) {
+    const last = xff.split(",").at(-1)?.trim();
+    if (last) return last;
+  }
   return "unknown";
 }
 
@@ -22,8 +30,14 @@ export function isSameOrigin(h: HeaderReader, appUrl: string): boolean {
   if (!origin) return true;
   try {
     const o = new URL(origin);
-    const host = h.get("x-forwarded-host") || h.get("host");
-    return o.origin === new URL(appUrl).origin || (!!host && o.host === host);
+    const app = new URL(appUrl);
+    if (o.origin === app.origin) return true;
+    const host = h.get("x-forwarded-host")?.split(",")[0].trim() || h.get("host")?.split(",")[0].trim();
+    if (!host || /[@/?#\\]/.test(host)) return false;
+    const rawProto = h.get("x-forwarded-proto")?.split(",")[0].trim().toLowerCase();
+    if (rawProto && rawProto !== "http" && rawProto !== "https") return false;
+    const proto = rawProto ? `${rawProto}:` : app.protocol;
+    return o.origin === new URL(`${proto}//${host}`).origin;
   } catch {
     return false;
   }

@@ -114,12 +114,14 @@ export function QuestionView({
     chosen === null ? (
       "You didn't answer this one."
     ) : wasCorrect ? (
-      <span className="font-semibold text-emerald-600 dark:text-emerald-400">Correct! +{reveal.points} points</span>
+      <span className="font-semibold text-success">Correct! +{reveal.points} points</span>
     ) : (
       <span className="font-semibold text-destructive">Not quite. No points this time.</span>
     )
   ) : paused ? (
     "The host paused the quiz. Hang tight…"
+  ) : pendingId ? (
+    "Submitting answer…"
   ) : chosen ? (
     "Answer locked in. Waiting for the others…"
   ) : over ? (
