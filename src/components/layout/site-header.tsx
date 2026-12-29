@@ -1,9 +1,10 @@
 import Link from "next/link";
-import { LogOut, Menu, User, Zap } from "lucide-react";
+import { LogOut, Menu, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { signOut } from "@/app/auth/actions";
 import { LeaveQuizButton } from "@/components/session/leave-quiz-button";
 import { getCurrentProfile } from "@/server/auth/session";
+import { BrandLogo } from "./brand-logo";
 import { ThemeToggle } from "./theme-toggle";
 
 const HOST_HREF = "/quizzes?status=published";
@@ -19,9 +20,7 @@ export async function SiteHeader({ signedIn, variant = "default" }: { signedIn: 
     <header className="sticky top-0 z-40 border-b border-border/70 bg-card/85 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <Link href="/" className="flex items-center gap-2.5 text-lg font-bold tracking-tight">
-          <span className="grid size-8 place-items-center rounded-xl bg-primary text-primary-foreground shadow-sm">
-            <Zap className="size-4" />
-          </span>
+          <BrandLogo className="size-8" />
           Quizzzz
         </Link>
 
