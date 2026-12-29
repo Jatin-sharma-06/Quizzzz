@@ -38,3 +38,67 @@
 body {
   @apply bg-background text-foreground antialiased selection:bg-primary/15 selection:text-foreground;
 }
+
+@keyframes logo-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes logo-bolt-spark {
+  0% {
+    transform: rotate(0deg) scale(1);
+    filter: drop-shadow(0 0 0 rgb(81 178 6 / 0));
+  }
+  45% {
+    transform: rotate(-8deg) scale(1.12);
+    filter: drop-shadow(0 0 3px rgb(81 178 6 / 0.85));
+  }
+  100% {
+    transform: rotate(-4deg) scale(1.06);
+    filter: drop-shadow(0 0 1.75px rgb(81 178 6 / 0.55));
+  }
+}
+
+.brand-logo {
+  transform-origin: center;
+  animation: logo-pop 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.brand-logo-bolt {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 240ms ease;
+}
+
+.brand-logo:hover .brand-logo-bolt,
+.group:hover .brand-logo-bolt,
+a:hover > .brand-logo .brand-logo-bolt,
+a:focus-visible > .brand-logo .brand-logo-bolt {
+  animation: logo-bolt-spark 440ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-logo,
+  .brand-logo-bolt,
+  .brand-logo:hover .brand-logo-bolt,
+  .group:hover .brand-logo-bolt,
+  a:hover > .brand-logo .brand-logo-bolt,
+  a:focus-visible > .brand-logo .brand-logo-bolt {
+    animation: none;
+    transition: none;
+    transform: none;
+    filter: none;
+  }
+}

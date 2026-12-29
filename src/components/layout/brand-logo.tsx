@@ -16,7 +16,7 @@ export function BrandLogo({ className = "size-8" }: { className?: string }) {
       viewBox="0 0 64 64"
       fill="none"
       aria-hidden="true"
-      className={className}
+      className={`brand-logo ${className}`.trim()}
     >
       <rect width="64" height="64" rx="16" fill={BRAND_COLORS.primary} />
       <path
@@ -27,6 +27,7 @@ export function BrandLogo({ className = "size-8" }: { className?: string }) {
         fill="none"
       />
       <path
+        className="brand-logo-bolt"
         d={BRAND_BOLT_PATH}
         fill={BRAND_COLORS.accent}
         stroke={BRAND_COLORS.accent}
