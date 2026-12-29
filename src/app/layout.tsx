@@ -1,6 +1,7 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono, Urbanist } from "next/font/google";
 import { Toaster } from "sonner";
+import { SwRegister } from "@/components/layout/sw-register";
 import { ThemeProvider } from "@/components/layout/theme-provider";
 import { publicEnv } from "@/lib/env";
 import { getAdmin } from "@/server/auth/session";
@@ -9,10 +10,23 @@ import "./globals.css";
 const urbanist = Urbanist({ subsets: ["latin"], variable: "--font-sans" });
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" });
 
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#3e30d9" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f1117" },
+  ],
+  viewportFit: "cover",
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL(publicEnv.NEXT_PUBLIC_APP_URL),
   title: "Quizzzz - live quiz competitions",
-  description: "Host real-time quiz competitions with fair, server-timed scoring.",
+  description: "Host real-time quiz competitions and voting polls with fair, server-timed scoring.",
+  appleWebApp: {
+    capable: true,
+    title: "Quizzzz",
+    statusBarStyle: "default",
+  },
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
@@ -26,6 +40,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <ThemeProvider>
           {children}
           <Toaster richColors position="top-center" />
+          <SwRegister />
         </ThemeProvider>
       </body>
     </html>
