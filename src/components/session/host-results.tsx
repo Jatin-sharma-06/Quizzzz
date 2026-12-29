@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Download, Trophy } from "lucide-react";
+import { Download } from "lucide-react";
+import { TrophyIcon } from "@/components/layout/brand-icons";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { getFinalResultsAction, getQuestionStatsAction } from "@/app/sessions/actions";
@@ -49,7 +50,7 @@ export function HostResults({ sessionId }: { sessionId: string }) {
     <Card className="space-y-5 p-6 sm:p-8">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="inline-flex items-center gap-2 text-2xl font-bold">
-          <Trophy className="size-6 text-amber-500" /> Final results
+          <TrophyIcon className="size-6 text-amber-500" /> Final results
         </h1>
         <div className="flex flex-wrap items-center gap-2">
           {data && <span className="text-sm text-muted-foreground">{data.players} players</span>}

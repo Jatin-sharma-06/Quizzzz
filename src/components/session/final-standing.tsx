@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Loader2, PartyPopper, RotateCcw } from "lucide-react";
+import { Loader2, RotateCcw } from "lucide-react";
+import { CelebrationIcon } from "@/components/layout/brand-icons";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Leaderboard } from "./leaderboard";
@@ -49,7 +50,7 @@ export function FinalStanding({ myName, showResults = true }: { myName: string; 
 
   return (
     <Card className="space-y-5 p-6 text-center sm:p-8">
-      <PartyPopper className="mx-auto size-10 text-primary" />
+      <CelebrationIcon className="mx-auto size-10 text-primary" />
       <h1 className="text-2xl font-bold">That&apos;s the end of the quiz!</h1>
       {hidden ? (
         <p className="text-sm text-muted-foreground">Thanks for playing, {myName}. The host has kept final results private.</p>

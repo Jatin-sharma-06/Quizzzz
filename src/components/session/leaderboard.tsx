@@ -1,4 +1,4 @@
-import { Crown } from "lucide-react";
+import { CrownIcon } from "@/components/layout/brand-icons";
 import { cn } from "@/lib/utils";
 import type { FinalRow, Leader } from "@/lib/types/live";
 
@@ -17,7 +17,7 @@ export function Leaderboard({ rows, highlightName, detailed = false }: { rows: R
           className={cn("flex items-center gap-3 rounded-xl border border-border px-3 py-2 text-sm", r.name === highlightName && "border-primary bg-primary/10")}
         >
           <span className={cn("flex w-8 shrink-0 items-center justify-center font-mono font-bold", medal(r.rank))}>
-            {r.rank === 1 ? <Crown className="size-5" /> : `#${r.rank}`}
+            {r.rank === 1 ? <CrownIcon className="size-5" /> : `#${r.rank}`}
           </span>
           <span className="min-w-0 flex-1 truncate font-medium">{r.name}</span>
           {detailed && (

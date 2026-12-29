@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Download, ExternalLink, Star } from "lucide-react";
 import { BackLink } from "@/components/layout/back-link";
+import { StarBadgeIcon } from "@/components/layout/brand-icons";
 import { SiteHeader } from "@/components/layout/site-header";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -101,7 +102,10 @@ export default async function FormResultsPage({ params }: { params: Promise<{ id
                       const c = agg.counts[String(r)] ?? 0;
                       return (
                         <div key={r} className="rounded-xl border border-border bg-background/60 p-2.5 text-center">
-                          <p className="font-mono text-xs text-muted-foreground">{r} ★</p>
+                          <p className="inline-flex items-center justify-center gap-1 font-mono text-xs text-muted-foreground">
+                            {r}
+                            <StarBadgeIcon className="size-3 text-amber-400" />
+                          </p>
                           <p className="mt-0.5 text-lg font-bold">{c}</p>
                         </div>
                       );

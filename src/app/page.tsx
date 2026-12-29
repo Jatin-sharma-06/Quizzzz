@@ -1,5 +1,6 @@
 import Link from "next/link";
-import { ArrowRight, KeyRound, Layers, Trophy } from "lucide-react";
+import { ArrowRight } from "lucide-react";
+import { KeyCodeIcon, MinutesIcon, TrophyIcon } from "@/components/layout/brand-icons";
 import { Button } from "@/components/ui/button";
 import { SiteHeader } from "@/components/layout/site-header";
 import { QuickJoinBar } from "@/components/session/quick-join-bar";
@@ -7,19 +8,19 @@ import { getCurrentUser } from "@/server/auth/session";
 
 const steps = [
   {
-    icon: Layers,
+    icon: MinutesIcon,
     step: "01",
     title: "Create in minutes",
     description: "Write questions, set time limits and point values, and preview the deck before going live.",
   },
   {
-    icon: KeyRound,
+    icon: KeyCodeIcon,
     step: "02",
     title: "Share a 6-character code",
     description: "Players join from any phone or laptop with a single code — signed in or as a guest.",
   },
   {
-    icon: Trophy,
+    icon: TrophyIcon,
     step: "03",
     title: "Play live together",
     description: "Synchronized countdowns, instant answer reveals, and live standings after every round.",
