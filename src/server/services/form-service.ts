@@ -300,19 +300,29 @@ export async function setFormStatus(
   status: FormStatus,
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   const supabase = await createSupabaseServerClient();
-  const { error } = await supabase
+  const { data, error } = await supabase
     .from("forms")
     .update({ status, updated_at: new Date().toISOString() })
     .eq("id", formId)
-    .eq("creator_id", creatorId);
+    .eq("creator_id", creatorId)
+    .select("id")
+    .maybeSingle();
   if (error) return { ok: false, error: "Could not update status." };
+  if (!data) return { ok: false, error: "Form not found." };
   return { ok: true };
 }
 
 export async function deleteForm(formId: string, creatorId: string): Promise<{ ok: true } | { ok: false; error: string }> {
   const supabase = await createSupabaseServerClient();
-  const { error } = await supabase.from("forms").delete().eq("id", formId).eq("creator_id", creatorId);
+  const { data, error } = await supabase
+    .from("forms")
+    .delete()
+    .eq("id", formId)
+    .eq("creator_id", creatorId)
+    .select("id")
+    .maybeSingle();
   if (error) return { ok: false, error: "Could not delete form." };
+  if (!data) return { ok: false, error: "Form not found." };
   return { ok: true };
 }
 
@@ -473,11 +483,14 @@ export async function getFormResults(formId: string, creatorId: string): Promise
   };
 }
 
-function csvCell(v: unknown): string {
+function safeSpreadsheetText(v: unknown): string {
   const raw = Array.isArray(v) ? v.join("; ") : String(v ?? "");
-  // Guard against CSV formula injection (=, +, -, @, \t, \r)
-  const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
-  return `"${safe.replaceAll('"', '""')}"`;
+  // Guard against spreadsheet formula injection (=, +, -, @, \t, \r) — CWE-1236
+  return /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+}
+
+function csvCell(v: unknown): string {
+  return `"${safeSpreadsheetText(v).replaceAll('"', '""')}"`;
 }
 
 export async function exportFormCsv(formId: string, creatorId: string): Promise<{ filename: string; body: string } | null> {
@@ -487,7 +500,8 @@ export async function exportFormCsv(formId: string, creatorId: string): Promise<
   const lines = results.responses.map((r) =>
     [r.submittedAt, ...results.form.fields.map((f) => r.answers[f.id] ?? "")].map(csvCell).join(","),
   );
-  return { filename: `form-${results.form.shareCode.toLowerCase()}-responses.csv`, body: [header, ...lines].join("\r\n") };
+  // Leading UTF-8 BOM helps Excel render Unicode/non-ASCII text properly.
+  return { filename: `form-${results.form.shareCode.toLowerCase()}-responses.csv`, body: "\uFEFF" + [header, ...lines].join("\r\n") };
 }
 
 export async function exportFormXlsx(formId: string, creatorId: string): Promise<{ filename: string; body: Buffer } | null> {
@@ -495,13 +509,13 @@ export async function exportFormXlsx(formId: string, creatorId: string): Promise
   if (!results) return null;
   const wb = new ExcelJS.Workbook();
   const sheet = wb.addWorksheet("Responses");
-  sheet.addRow(["Submitted At", ...results.form.fields.map((f) => f.label)]);
+  sheet.addRow(["Submitted At", ...results.form.fields.map((f) => safeSpreadsheetText(f.label))]);
   for (const r of results.responses) {
     sheet.addRow([
       r.submittedAt,
       ...results.form.fields.map((f) => {
         const v = r.answers[f.id];
-        return Array.isArray(v) ? v.join("; ") : (v ?? "");
+        return typeof v === "number" ? v : safeSpreadsheetText(v);
       }),
     ]);
   }

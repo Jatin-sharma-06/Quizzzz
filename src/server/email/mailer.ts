@@ -1,5 +1,5 @@
 import "server-only";
-import nodemailer from "nodemailer";
+import nodemailer, { type Transporter } from "nodemailer";
 import { publicEnv } from "@/lib/env";
 import { resolveAppOrigin } from "@/server/http";
 import { renderBusinessEmail, type BusinessEmailInput } from "./template";
@@ -19,6 +19,23 @@ export function isMailerConfigured(): boolean {
   return Boolean(smtpConfig() || process.env.RESEND_API_KEY?.trim());
 }
 
+let cachedSmtpKey: string | undefined;
+let cachedTransporter: Transporter | undefined;
+
+function getSmtpTransporter(smtp: NonNullable<ReturnType<typeof smtpConfig>>): Transporter {
+  const key = `${smtp.host}:${smtp.port}:${smtp.user}:${smtp.pass}`;
+  if (!cachedTransporter || cachedSmtpKey !== key) {
+    cachedTransporter = nodemailer.createTransport({
+      host: smtp.host,
+      port: smtp.port,
+      secure: smtp.port === 465,
+      auth: { user: smtp.user, pass: smtp.pass },
+    });
+    cachedSmtpKey = key;
+  }
+  return cachedTransporter;
+}
+
 export async function sendBusinessEmail(params: {
   to: string;
   subject: string;
@@ -33,12 +50,7 @@ export async function sendBusinessEmail(params: {
   if (smtp) {
     const from = process.env.EMAIL_FROM?.trim() || `Quizzzz <${smtp.user}>`;
     try {
-      const transporter = nodemailer.createTransport({
-        host: smtp.host,
-        port: smtp.port,
-        secure: smtp.port === 465,
-        auth: { user: smtp.user, pass: smtp.pass },
-      });
+      const transporter = getSmtpTransporter(smtp);
       await transporter.sendMail({
         from,
         to: params.to,

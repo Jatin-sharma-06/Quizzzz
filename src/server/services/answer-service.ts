@@ -23,8 +23,15 @@ export async function submitAnswer(me: ParticipantIdentity, questionId: string, 
   if (!cur.optionIds.includes(optionId)) return { ok: false, code: "invalid", error: "Invalid option." };
 
   const r = redis();
-  const first = await r.set(keys.answered(me.sessionId, questionId, me.id), 1, { nx: true, ex: 60 * 60 * 6 });
-  if (!first) return { ok: false, code: "duplicate", error: "You already answered this question." };
+  let redisDedupeSet = false;
+  try {
+    const first = await r.set(keys.answered(me.sessionId, questionId, me.id), 1, { nx: true, ex: 60 * 60 * 6 });
+    if (!first) return { ok: false, code: "duplicate", error: "You already answered this question." };
+    redisDedupeSet = true;
+  } catch (err) {
+    // Redis blip: fall through to Postgres unique constraint (23505) so gameplay continues.
+    console.warn("[answer] Redis dedupe unavailable, falling back to Postgres", err);
+  }
 
   const isCorrect = optionId === cur.correctOptionId;
   const { error } = await createSupabaseAdminClient()
@@ -42,11 +49,13 @@ export async function submitAnswer(me: ParticipantIdentity, questionId: string, 
 
   if (error) {
     if (error.code === "23505") return { ok: false, code: "duplicate", error: "You already answered this question." };
-    await r.del(keys.answered(me.sessionId, questionId, me.id)); // let the player retry
+    if (redisDedupeSet) {
+      await r.del(keys.answered(me.sessionId, questionId, me.id)).catch(() => {}); // let the player retry
+    }
     console.error("[answer] insert failed", error);
     return { ok: false, code: "error", error: "Could not save your answer. Please try again." };
   }
 
-  await r.incr(keys.count(me.sessionId, questionId));
+  await r.incr(keys.count(me.sessionId, questionId)).catch(() => {});
   return { ok: true };
 }

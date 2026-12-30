@@ -7,7 +7,7 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Join live quizzes, host real-time competitions, and run voting polls from your phone.",
     start_url: "/",
     display: "standalone",
-    orientation: "portrait-primary",
+    orientation: "any",
     background_color: "#f1f3f7",
     theme_color: "#3e30d9",
     icons: [
@@ -18,7 +18,7 @@ export default function manifest(): MetadataRoute.Manifest {
         purpose: "any",
       },
       {
-        src: "/icon",
+        src: "/icon-maskable",
         sizes: "512x512",
         type: "image/png",
         purpose: "maskable",

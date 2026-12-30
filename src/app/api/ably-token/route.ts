@@ -26,6 +26,7 @@ export async function GET(request: NextRequest) {
 
     const user = await getCurrentUser();
     if (user) {
+      if (!(await allowOpen("ably-host", user.id, 20, 60))) return NextResponse.json({ error: "Slow down" }, { status: 429 });
       const supabase = await createSupabaseServerClient();
       const { data } = await supabase.from("quiz_sessions").select("id").eq("id", sessionId.data).maybeSingle(); // RLS: host/admin only
       if (data) {

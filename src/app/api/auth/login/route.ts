@@ -27,9 +27,7 @@ export async function POST(request: NextRequest) {
     });
 
     if (error) {
-      if (error.code === "email_not_confirmed") {
-        return NextResponse.json({ ok: false, error: "Please verify your email address before signing in." }, { status: 401 });
-      }
+      // Always return the same generic error so unconfirmed/existing accounts cannot be enumerated.
       return NextResponse.json({ ok: false, error: "Invalid email or password." }, { status: 401 });
     }
 

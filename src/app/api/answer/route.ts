@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
+import { publicEnv } from "@/lib/env";
 import { getParticipant } from "@/server/auth/participant";
+import { isSameOrigin } from "@/server/http";
 import { allowOpen } from "@/server/redis/rate-limit";
 import { submitAnswer } from "@/server/services/answer-service";
 
@@ -10,6 +12,9 @@ const bodySchema = z.object({ questionId: z.string().uuid(), optionId: z.string(
 const STATUS = { closed: 409, duplicate: 409, invalid: 400, error: 500 } as const;
 
 export async function POST(request: NextRequest) {
+  if (!isSameOrigin(request.headers, publicEnv.NEXT_PUBLIC_APP_URL)) {
+    return NextResponse.json({ ok: false, error: "Forbidden." }, { status: 403 });
+  }
   const me = await getParticipant();
   if (!me || me.status !== "active") return NextResponse.json({ ok: false, error: "Not signed in to a quiz." }, { status: 401 });
 
