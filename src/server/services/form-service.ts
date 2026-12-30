@@ -229,69 +229,37 @@ export async function replaceFormFields(
   fields: FormFieldInput[],
   confirmDeleteWithAnswers = false,
 ): Promise<{ ok: true; fields: StoredFormField[] } | { ok: false; error: string; code?: "HAS_ANSWERS" }> {
-  const owned = await getOwnedForm(formId, creatorId);
-  if (!owned) return { ok: false, error: "Form not found." };
-
   const supabase = await createSupabaseServerClient();
-  // Preserve existing field IDs where possible so historical responses stay attached.
-  const keepIds = new Set(fields.map((f) => f.id).filter((id): id is string => Boolean(id)));
-  const deleteIds = owned.fields.filter((f) => !keepIds.has(f.id)).map((f) => f.id);
+  const payload = fields.map((f) => ({
+    ...(f.id ? { id: f.id } : {}),
+    fieldType: f.fieldType,
+    label: f.label,
+    description: f.description,
+    required: f.required,
+    options: f.fieldType === "single_choice" || f.fieldType === "multiple_choice" || f.fieldType === "dropdown" ? f.options : [],
+  }));
 
-  if (deleteIds.length > 0 && !confirmDeleteWithAnswers) {
-    const { data: usedAnswers, error: ansErr } = await supabase
-      .from("form_answers")
-      .select("field_id")
-      .in("field_id", deleteIds)
-      .limit(1);
-    if (ansErr) {
-      console.error("[form-service] check form_answers error:", ansErr.code, ansErr.message);
-      return { ok: false, error: "Could not verify existing responses before deleting questions." };
-    }
-    if (usedAnswers && usedAnswers.length > 0) {
+  const { data, error } = await supabase.rpc("replace_form_fields", {
+    p_form_id: formId,
+    p_fields: payload,
+    p_confirm_delete: confirmDeleteWithAnswers,
+  });
+
+  if (error) {
+    const msg = error.message ?? "";
+    if (msg.includes("FORM_NOT_FOUND")) return { ok: false, error: "Form not found." };
+    if (msg.includes("HAS_ANSWERS")) {
       return {
         ok: false,
         code: "HAS_ANSWERS",
         error: "One or more removed questions already have responses. Confirm deletion to remove them and their answers.",
       };
     }
+    console.error("[form-service] replace_form_fields RPC error:", error.code, msg);
+    return { ok: false, error: "Could not save questions." };
   }
 
-  if (deleteIds.length > 0) {
-    const { error: delErr } = await supabase.from("form_fields").delete().eq("form_id", formId).in("id", deleteIds);
-    if (delErr) return { ok: false, error: "Could not remove old fields." };
-  }
-
-  const savedFields: StoredFormField[] = [];
-  for (let i = 0; i < fields.length; i++) {
-    const f = fields[i];
-    const row = {
-      form_id: formId,
-      field_order: i,
-      field_type: f.fieldType,
-      label: f.label,
-      description: f.description,
-      required: f.required,
-      options: f.fieldType === "single_choice" || f.fieldType === "multiple_choice" || f.fieldType === "dropdown" ? f.options : [],
-    };
-    if (f.id && owned.fields.some((existing) => existing.id === f.id)) {
-      const { data, error } = await supabase
-        .from("form_fields")
-        .update(row)
-        .eq("id", f.id)
-        .eq("form_id", formId)
-        .select("*")
-        .single();
-      if (error || !data) return { ok: false, error: "Could not update question." };
-      savedFields.push(mapFieldRow(data as Record<string, unknown>));
-    } else {
-      const { data, error } = await supabase.from("form_fields").insert(row).select("*").single();
-      if (error || !data) return { ok: false, error: "Could not save question." };
-      savedFields.push(mapFieldRow(data as Record<string, unknown>));
-    }
-  }
-
-  await supabase.from("forms").update({ updated_at: new Date().toISOString() }).eq("id", formId).eq("creator_id", creatorId);
-  return { ok: true, fields: savedFields };
+  return { ok: true, fields: (data ?? []).map((r: Record<string, unknown>) => mapFieldRow(r)) };
 }
 
 export async function setFormStatus(
@@ -420,28 +388,39 @@ function buildAggregations(
   });
 }
 
-/** Public aggregated poll/form results (no respondent identities or individual text dumps). */
+/** Public aggregated poll/form results (computed in SQL; no respondent identities or unbounded IN lists). */
 export async function getPublicAggregations(formId: string, fields: StoredFormField[]): Promise<FieldAggregation[]> {
-  const choiceOrRatingIds = fields
-    .filter((f) => f.fieldType !== "short_text" && f.fieldType !== "long_text")
-    .map((f) => f.id);
-  if (choiceOrRatingIds.length === 0) return [];
-
   const admin = createSupabaseAdminClient();
-  const { data: responses } = await admin.from("form_responses").select("id").eq("form_id", formId);
-  const respIds = (responses ?? []).map((r) => r.id);
-  if (respIds.length === 0) return buildAggregations(fields.filter((f) => choiceOrRatingIds.includes(f.id)), []);
+  const { data, error } = await admin.rpc("form_aggregations", { p_form_id: formId });
+  if (error) {
+    console.error("[form-service] form_aggregations RPC error:", error.code, error.message);
+    return [];
+  }
 
-  const { data: answers } = await admin
-    .from("form_answers")
-    .select("field_id,value")
-    .in("response_id", respIds)
-    .in("field_id", choiceOrRatingIds);
+  const rows = (Array.isArray(data) ? data : []) as FieldAggregation[];
+  const fieldById = new Map(fields.map((f) => [f.id, f]));
 
-  return buildAggregations(
-    fields.filter((f) => choiceOrRatingIds.includes(f.id)),
-    (answers ?? []) as { field_id: string; value: unknown }[],
-  );
+  return rows.map((row) => {
+    const field = fieldById.get(row.fieldId);
+    const counts: Record<string, number> = {};
+    if (field?.fieldType === "rating") {
+      for (let r = 1; r <= 5; r++) counts[String(r)] = Number(row.counts?.[String(r)] ?? 0);
+    } else if (field) {
+      for (const opt of field.options) counts[opt] = Number(row.counts?.[opt] ?? 0);
+    }
+    for (const [k, v] of Object.entries(row.counts ?? {})) {
+      if (!(k in counts)) counts[k] = Number(v ?? 0);
+    }
+    return {
+      fieldId: row.fieldId,
+      label: row.label,
+      fieldType: row.fieldType,
+      totalAnswers: Number(row.totalAnswers ?? 0),
+      counts,
+      averageRating: row.averageRating != null ? Number(row.averageRating) : null,
+      textSamples: [],
+    };
+  });
 }
 
 /** Creator-only full results including individual responses. */
