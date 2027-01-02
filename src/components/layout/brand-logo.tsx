@@ -1,5 +1,5 @@
 export const BRAND_COLORS = {
-  primary: "#3e30d9",
+  primary: "#0466c8",
   accent: "#51b206",
   white: "#ffffff",
 } as const;

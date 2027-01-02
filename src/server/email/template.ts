@@ -54,7 +54,7 @@ export function renderBusinessEmail({
     safeCtaUrl && ctaLabel
       ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0;">
                   <tr>
-                    <td align="center" style="background-color:#3e30d9;border-radius:999px;">
+                    <td align="center" style="background-color:#0466c8;border-radius:999px;">
                       <a href="${escapeHtml(safeCtaUrl)}" target="_blank" rel="noopener noreferrer" style="display:inline-block;padding:12px 26px;font-size:14px;font-weight:600;color:#ffffff;text-decoration:none;border-radius:999px;">
                         ${escapeHtml(ctaLabel)}
                       </a>
@@ -64,8 +64,8 @@ export function renderBusinessEmail({
                 <p style="margin:0 0 8px 0;font-size:13px;line-height:1.5;color:#667085;">
                   If the button above does not work, copy and paste this link into your browser:
                 </p>
-                <p style="margin:0 0 24px 0;font-size:12px;line-height:1.5;word-break:break-all;color:#3e30d9;">
-                  <a href="${escapeHtml(safeCtaUrl)}" target="_blank" rel="noopener noreferrer" style="color:#3e30d9;text-decoration:underline;">${escapeHtml(safeCtaUrl)}</a>
+                <p style="margin:0 0 24px 0;font-size:12px;line-height:1.5;word-break:break-all;color:#0466c8;">
+                  <a href="${escapeHtml(safeCtaUrl)}" target="_blank" rel="noopener noreferrer" style="color:#0466c8;text-decoration:underline;">${escapeHtml(safeCtaUrl)}</a>
                 </p>`
       : "";
 
@@ -84,7 +84,7 @@ export function renderBusinessEmail({
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>${safeTitle}</title>
   </head>
-  <body style="margin:0;padding:0;background-color:#f1f3f7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#181a25;-webkit-font-smoothing:antialiased;">
+  <body style="margin:0;padding:0;background-color:#f1f3f7;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#001233;-webkit-font-smoothing:antialiased;">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f1f3f7;padding:40px 16px;">
       <tr>
         <td align="center">
@@ -93,10 +93,10 @@ export function renderBusinessEmail({
               <td style="padding:28px 32px 20px 32px;border-bottom:1px solid #eef1f6;">
                 <table role="presentation" cellpadding="0" cellspacing="0" border="0">
                   <tr>
-                    <td style="width:32px;height:32px;background-color:#3e30d9;border-radius:10px;text-align:center;vertical-align:middle;color:#ffffff;font-weight:700;font-size:16px;line-height:32px;">
+                    <td style="width:32px;height:32px;background-color:#0466c8;border-radius:10px;text-align:center;vertical-align:middle;color:#ffffff;font-weight:700;font-size:16px;line-height:32px;">
                       Q
                     </td>
-                    <td style="padding-left:10px;font-size:18px;font-weight:700;letter-spacing:-0.02em;color:#181a25;">
+                    <td style="padding-left:10px;font-size:18px;font-weight:700;letter-spacing:-0.02em;color:#001233;">
                       Quizzzz
                     </td>
                   </tr>
@@ -105,7 +105,7 @@ export function renderBusinessEmail({
             </tr>
             <tr>
               <td style="padding:32px;">
-                <h1 style="margin:0 0 12px 0;font-size:22px;font-weight:700;line-height:1.3;letter-spacing:-0.02em;color:#181a25;">
+                <h1 style="margin:0 0 12px 0;font-size:22px;font-weight:700;line-height:1.3;letter-spacing:-0.02em;color:#001233;">
                   ${safeTitle}
                 </h1>
                 <p style="margin:0 0 16px 0;font-size:15px;line-height:1.6;color:#4b5565;">

@@ -2,38 +2,38 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Urbanist + #3e30d9 (indigo) + #51b206 (green) + #f1f3f7 (canvas) */
+/* Urbanist + Ocean Blue & Deep Navy Palette (day & night modes) */
 :root {
-  --background: 220 27% 95%;
-  --foreground: 226 28% 12%;
+  --background: 220 20% 96%;
+  --foreground: 219 100% 10%;       /* rgb(0, 18, 51) */
   --card: 0 0% 100%;
-  --muted: 220 23% 93%;
-  --muted-foreground: 223 12% 46%;
-  --border: 220 20% 89%;
-  --primary: 245 69% 52%;
+  --muted: 222 16% 92%;
+  --muted-foreground: 220 15% 43%;  /* rgb(92, 103, 125) */
+  --border: 222 15% 86%;
+  --primary: 210 96% 40%;           /* rgb(4, 102, 200) */
   --primary-foreground: 0 0% 100%;
-  --accent: 245 69% 52%;
+  --accent: 210 96% 33%;            /* rgb(3, 83, 164) */
   --success: 94 93% 36%;
   --destructive: 0 74% 50%;
-  --ink: 226 28% 12%;
+  --ink: 219 100% 14%;              /* rgb(0, 24, 69) */
   --ink-foreground: 0 0% 100%;
-  --shadow-card: 0 1px 3px hsl(226 28% 12% / 0.04), 0 8px 24px -10px hsl(226 28% 12% / 0.07);
+  --shadow-card: 0 1px 3px hsl(219 100% 10% / 0.05), 0 8px 24px -10px hsl(219 100% 14% / 0.1);
 }
 .dark {
-  --background: 226 24% 7%;
-  --foreground: 220 20% 96%;
-  --card: 226 20% 11%;
-  --muted: 226 17% 16%;
-  --muted-foreground: 220 12% 65%;
-  --border: 226 15% 20%;
-  --primary: 245 84% 63%;
+  --background: 219 100% 10%;       /* rgb(0, 18, 51) */
+  --foreground: 222 25% 96%;
+  --card: 219 100% 14%;             /* rgb(0, 24, 69) */
+  --muted: 212 100% 17%;            /* rgb(0, 40, 85) */
+  --muted-foreground: 222 11% 63%;  /* rgb(151, 157, 172) */
+  --border: 219 29% 28%;            /* rgb(51, 65, 92) */
+  --primary: 210 96% 40%;           /* rgb(4, 102, 200) */
   --primary-foreground: 0 0% 100%;
-  --accent: 245 84% 63%;
+  --accent: 210 96% 33%;            /* rgb(3, 83, 164) */
   --success: 94 84% 43%;
   --destructive: 0 80% 62%;
-  --ink: 220 20% 96%;
-  --ink-foreground: 226 24% 7%;
-  --shadow-card: inset 0 1px 0 hsl(0 0% 100% / 0.05), 0 2px 10px hsl(0 0% 0% / 0.4);
+  --ink: 222 25% 96%;
+  --ink-foreground: 219 100% 10%;   /* rgb(0, 18, 51) */
+  --shadow-card: inset 0 1px 0 hsl(222 11% 63% / 0.08), 0 4px 16px hsl(219 100% 5% / 0.55);
 }
 body {
   @apply bg-background text-foreground antialiased selection:bg-primary/15 selection:text-foreground;
